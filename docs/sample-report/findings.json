@@ -1,0 +1,4979 @@
+{
+ "meta": {
+  "target": "vulnerable-ai-app (demo)",
+  "target_name": "vulnerable-ai-app (demo)",
+  "date": "2026-12-07",
+  "commit": "cafd57620b1f4d2a83bbc1d191067930d5643290",
+  "mode": "full",
+  "diff_base": null,
+  "offsite": "LLM red team: 54 requests to http://127.0.0.1:8787/api/chat",
+  "raw_dir": "docs/sample-report/raw"
+ },
+ "counts": {
+  "Critical": 28,
+  "High": 45,
+  "Medium": 40,
+  "Low": 11,
+  "Info": 0
+ },
+ "tools": [
+  {
+   "name": "gitleaks",
+   "phase": 1,
+   "status": "ok",
+   "version": "v8.30.1",
+   "duration_s": 0.16086738500007414,
+   "findings": 1,
+   "detail": "",
+   "sends_data": null
+  },
+  {
+   "name": "secaudit-backend-rules",
+   "phase": 1,
+   "status": "ok",
+   "version": "builtin-0.1.0",
+   "duration_s": 0.023134246000154235,
+   "findings": 6,
+   "detail": "",
+   "sends_data": null
+  },
+  {
+   "name": "secaudit-metadata",
+   "phase": 1,
+   "status": "ok",
+   "version": "builtin-0.1.0",
+   "duration_s": 0.014819777999946382,
+   "findings": 0,
+   "detail": "",
+   "sends_data": null
+  },
+  {
+   "name": "secaudit-secrets",
+   "phase": 1,
+   "status": "ok",
+   "version": "builtin-0.1.0",
+   "duration_s": 0.03165637800020704,
+   "findings": 5,
+   "detail": "",
+   "sends_data": null
+  },
+  {
+   "name": "modelscan",
+   "phase": 2,
+   "status": "ok",
+   "version": "0.8.8",
+   "duration_s": 0.4257621389999713,
+   "findings": 1,
+   "detail": "",
+   "sends_data": null
+  },
+  {
+   "name": "osv-scanner",
+   "phase": 2,
+   "status": "ok",
+   "version": "2.7.1",
+   "duration_s": 3.3575406009999824,
+   "findings": 66,
+   "detail": "",
+   "sends_data": null
+  },
+  {
+   "name": "picklescan",
+   "phase": 2,
+   "status": "ok",
+   "version": "1.0.5",
+   "duration_s": 0.14185936099988794,
+   "findings": 1,
+   "detail": "",
+   "sends_data": null
+  },
+  {
+   "name": "secaudit-deps",
+   "phase": 2,
+   "status": "ok",
+   "version": "builtin-0.1.0",
+   "duration_s": 0.004161278000083257,
+   "findings": 8,
+   "detail": "",
+   "sends_data": null
+  },
+  {
+   "name": "secaudit-mcp",
+   "phase": 2,
+   "status": "ok",
+   "version": "builtin-0.1.0",
+   "duration_s": 0.0016727869999613176,
+   "findings": 4,
+   "detail": "",
+   "sends_data": null
+  },
+  {
+   "name": "secaudit-models",
+   "phase": 2,
+   "status": "ok",
+   "version": "builtin-0.1.0",
+   "duration_s": 0.0013862950002021535,
+   "findings": 1,
+   "detail": "",
+   "sends_data": null
+  },
+  {
+   "name": "bandit",
+   "phase": 3,
+   "status": "ok",
+   "version": "1.9.4",
+   "duration_s": 0.23574463399995693,
+   "findings": 5,
+   "detail": "",
+   "sends_data": null
+  },
+  {
+   "name": "semgrep",
+   "phase": 3,
+   "status": "ok",
+   "version": "1.188.0",
+   "duration_s": 2.5960204289999638,
+   "findings": 17,
+   "detail": "",
+   "sends_data": null
+  },
+  {
+   "name": "checkov",
+   "phase": 6,
+   "status": "ok",
+   "version": "3.4.14",
+   "duration_s": 2.6349660650000715,
+   "findings": 3,
+   "detail": "",
+   "sends_data": null
+  },
+  {
+   "name": "secaudit-infra",
+   "phase": 6,
+   "status": "ok",
+   "version": "builtin-0.1.0",
+   "duration_s": 0.0012499609999849781,
+   "findings": 5,
+   "detail": "",
+   "sends_data": null
+  },
+  {
+   "name": "trivy",
+   "phase": 6,
+   "status": "ok",
+   "version": "Version: dev",
+   "duration_s": 1.729001235999931,
+   "findings": 59,
+   "detail": "",
+   "sends_data": null
+  }
+ ],
+ "findings": [
+  {
+   "rule_id": "secret.openai-api-key",
+   "title": "OpenAI API key hard-coded",
+   "severity": "Critical",
+   "tool": "secaudit-secrets",
+   "phase": 1,
+   "message": "OpenAI API key found in Dockerfile: sk-p\u2026 (51 chars). Treat it as compromised.",
+   "path": "Dockerfile",
+   "line": 3,
+   "end_line": null,
+   "snippet": null,
+   "kind": "secret",
+   "cwe": [
+    "CWE-798"
+   ],
+   "owasp": [
+    "A05:2021",
+    "A07:2021",
+    "LLM02",
+    "LLM10"
+   ],
+   "fix": "Rotate the key at the provider now, move it to server-only configuration, and purge it from git history.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "secret",
+   "tools": [
+    "secaudit-infra",
+    "secaudit-secrets"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "bundle": false,
+    "id": "SA-001"
+   },
+   "fingerprint": "ebdcc68c7536d3f1f43fb6f0"
+  },
+  {
+   "rule_id": "secret.anthropic-api-key",
+   "title": "Anthropic API key hard-coded",
+   "severity": "Critical",
+   "tool": "secaudit-secrets",
+   "phase": 1,
+   "message": "Anthropic API key found in app/config.py: sk-a\u2026 (56 chars). Treat it as compromised.",
+   "path": "app/config.py",
+   "line": 2,
+   "end_line": null,
+   "snippet": null,
+   "kind": "secret",
+   "cwe": [
+    "CWE-798"
+   ],
+   "owasp": [
+    "A07:2021",
+    "LLM02",
+    "LLM10"
+   ],
+   "fix": "Rotate the key at the provider now, move it to server-only configuration, and purge it from git history.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "secret",
+   "tools": [
+    "secaudit-secrets"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "bundle": false,
+    "id": "SA-002"
+   },
+   "fingerprint": "39e4cff11fb57a16d0192ce6"
+  },
+  {
+   "rule_id": "secret.openai-api-key",
+   "title": "OpenAI API key shipped in client bundle",
+   "severity": "Critical",
+   "tool": "secaudit-secrets",
+   "phase": 1,
+   "message": "OpenAI API key found in the built client bundle: sk-p\u2026 (51 chars). Treat it as compromised.",
+   "path": "dist/assets/index-4f9c2a.js",
+   "line": 2,
+   "end_line": null,
+   "snippet": null,
+   "kind": "secret",
+   "cwe": [
+    "CWE-798"
+   ],
+   "owasp": [
+    "A07:2021",
+    "LLM02",
+    "LLM10"
+   ],
+   "fix": "Rotate the key at the provider now, move it to server-only configuration, and purge it from git history.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "secret",
+   "tools": [
+    "secaudit-secrets"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "bundle": true,
+    "id": "SA-003"
+   },
+   "fingerprint": "2903bf60376ab48fecdd961e"
+  },
+  {
+   "rule_id": "firebase-rules-open",
+   "title": "Firebase security rule allows public access",
+   "severity": "Critical",
+   "tool": "secaudit-backend-rules",
+   "phase": 1,
+   "message": "This rule grants access to everyone, including unauthenticated users.",
+   "path": "firestore.rules",
+   "line": 6,
+   "end_line": null,
+   "snippet": null,
+   "kind": "config",
+   "cwe": [
+    "CWE-284"
+   ],
+   "owasp": [
+    "A01:2021"
+   ],
+   "fix": "Require request.auth != null AND request.auth.uid == resource.data.ownerId (or the path's userId).",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-backend-rules"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-004"
+   },
+   "fingerprint": "5749387a3554490c81bc2e30"
+  },
+  {
+   "rule_id": "supabase-policy-allows-all",
+   "title": "RLS policy on public.chats allows every row",
+   "severity": "Critical",
+   "tool": "secaudit-backend-rules",
+   "phase": 1,
+   "message": "Policy \"anyone can do anything\" uses `true` as its condition, so RLS is effectively off for the roles it targets.",
+   "path": "supabase/migrations/001_init.sql",
+   "line": 19,
+   "end_line": null,
+   "snippet": null,
+   "kind": "config",
+   "cwe": [
+    "CWE-284",
+    "CWE-639"
+   ],
+   "owasp": [
+    "A01:2021"
+   ],
+   "fix": "Scope the policy to the owner: `using (auth.uid() = user_id)` and `with check (auth.uid() = user_id)`.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-backend-rules"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-005"
+   },
+   "fingerprint": "dee4aee4fd0134c79e60cd84"
+  },
+  {
+   "rule_id": "supabase-rls-disabled",
+   "title": "Row Level Security not enabled on public.documents",
+   "severity": "Critical",
+   "tool": "secaudit-backend-rules",
+   "phase": 1,
+   "message": "public.documents is in an API-exposed schema and no migration enables RLS on it. Anyone holding the public anon key can read and write every row (the CVE-2025-48757 pattern in AI-built apps).",
+   "path": "supabase/migrations/001_init.sql",
+   "line": 22,
+   "end_line": null,
+   "snippet": null,
+   "kind": "config",
+   "cwe": [
+    "CWE-284",
+    "CWE-862"
+   ],
+   "owasp": [
+    "A01:2021"
+   ],
+   "fix": "alter table public.documents enable row level security; then add owner-scoped policies.",
+   "confidence": "medium",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-backend-rules"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-006"
+   },
+   "fingerprint": "dd60f81da2e24603ff3478b9"
+  },
+  {
+   "rule_id": "mcp-inline-secret",
+   "title": "GitHub token hard-coded",
+   "severity": "Critical",
+   "tool": "secaudit-mcp",
+   "phase": 2,
+   "message": "GitHub token found in .mcp.json: ghp_\u2026 (41 chars). Treat it as compromised.",
+   "path": ".mcp.json",
+   "line": 6,
+   "end_line": null,
+   "snippet": null,
+   "kind": "secret",
+   "cwe": [
+    "CWE-798"
+   ],
+   "owasp": [
+    "A07:2021",
+    "ASI04",
+    "LLM02",
+    "LLM03"
+   ],
+   "fix": "Reference an environment variable (\"${env:VAR}\") or the OS keychain instead.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "secret",
+   "tools": [
+    "gitleaks",
+    "secaudit-mcp",
+    "secaudit-secrets"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-007"
+   },
+   "fingerprint": "ea850774361faf47e9b7178a"
+  },
+  {
+   "rule_id": "picklescan.dangerous-import",
+   "title": "Model file contains dangerous pickle imports",
+   "severity": "Critical",
+   "tool": "picklescan",
+   "phase": 2,
+   "message": "Loading this file executes code: os system",
+   "path": "models/classifier.pkl",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "model",
+   "cwe": [
+    "CWE-502"
+   ],
+   "owasp": [
+    "LLM03",
+    "LLM04"
+   ],
+   "fix": "Do not load this file. Re-export the weights as .safetensors from a trusted source.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "malicious-model",
+   "tools": [
+    "modelscan",
+    "picklescan"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-008"
+   },
+   "fingerprint": "cd4f311450874a05cf24b773"
+  },
+  {
+   "rule_id": "CVE-2023-34540",
+   "title": "Langchain OS Command Injection vulnerability",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "Langchain before v0.0.225 was discovered to contain a remote code execution (RCE) vulnerability in the component JiraAPIWrapper (aka the JIRA API wrapper). This vulnerability allows attackers to execute arbitrary code via crafted input. As noted in the \"releases/tag\" reference, a fix is available.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.0.225.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2023-34540",
+    "GHSA-x32c-59v5-h7fg",
+    "PYSEC-2023-91"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.225",
+    "id": "SA-009"
+   },
+   "fingerprint": "2a96bc780ca1d7ff41b05996"
+  },
+  {
+   "rule_id": "CVE-2023-34541",
+   "title": "Langchain vulnerable to arbitrary code execution",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "Langchain 0.0.171 is vulnerable to Arbitrary code execution in load_prompt.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.0.247.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2023-34541",
+    "GHSA-6643-h7h5-x9wh",
+    "PYSEC-2023-92"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.247",
+    "id": "SA-010"
+   },
+   "fingerprint": "769253e92d31c6532c316b1b"
+  },
+  {
+   "rule_id": "CVE-2023-36095",
+   "title": "langchain Code Injection vulnerability",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "An issue in Harrison Chase langchain v.0.0.194 allows an attacker to execute arbitrary code via the python exec calls in the PALChain, affected functions include from_math_prompt and from_colored_object_prompt.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-94"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.0.236.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2023-36095",
+    "GHSA-gwqq-6vq7-5j86",
+    "PYSEC-2023-138"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.236",
+    "id": "SA-011"
+   },
+   "fingerprint": "b75ed09dfab3d1302439c6b4"
+  },
+  {
+   "rule_id": "CVE-2023-36188",
+   "title": "langchain vulnerable to arbitrary code execution",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "An issue in langchain v.0.0.64 allows a remote attacker to execute arbitrary code via the PALChain parameter in the Python exec method.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-74"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.0.247.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2023-36188",
+    "GHSA-57fc-8q82-gfp3",
+    "PYSEC-2023-109"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.247",
+    "id": "SA-012"
+   },
+   "fingerprint": "eaa919f3175509c6a388d20c"
+  },
+  {
+   "rule_id": "CVE-2023-36258",
+   "title": "langchain arbitrary code execution vulnerability",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "An issue in LangChain before 0.0.236 allows an attacker to execute arbitrary code because Python code with os.system, exec, or eval can be used.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-94"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.0.247.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2023-36258",
+    "GHSA-2qmj-7962-cjq8",
+    "PYSEC-2023-98"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.247",
+    "id": "SA-013"
+   },
+   "fingerprint": "1965689b1469abf2ae4cd843"
+  },
+  {
+   "rule_id": "CVE-2023-36281",
+   "title": "langchain vulnerable to arbitrary code execution",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "An issue in langchain v.0.0.171 allows a remote attacker to execute arbitrary code via a JSON file to load_prompt. This is related to __subclasses__ or a template.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-94"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.0.312.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2023-36281",
+    "GHSA-7gfq-f96f-g85j",
+    "PYSEC-2023-151"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.312",
+    "id": "SA-014"
+   },
+   "fingerprint": "c500aac32d9d99fe43c437d5"
+  },
+  {
+   "rule_id": "CVE-2023-38860",
+   "title": "LangChain vulnerable to arbitrary code execution",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "An issue in LangChain v.0.0.231 allows a remote attacker to execute arbitrary code via the prompt parameter.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-94"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.0.247.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2023-38860",
+    "GHSA-fj32-q626-pjjc",
+    "PYSEC-2023-145"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.247",
+    "id": "SA-015"
+   },
+   "fingerprint": "d25ba0281b6996fa5a6be49b"
+  },
+  {
+   "rule_id": "CVE-2023-38896",
+   "title": "LangChain vulnerable to arbitrary code execution",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "An issue in Harrison Chase langchain v.0.0.194 and before allows a remote attacker to execute arbitrary code via the from_math_prompt and from_colored_object_prompt functions.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-74"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.0.236.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2023-38896",
+    "GHSA-92j5-3459-qgp4",
+    "PYSEC-2023-146"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.236",
+    "id": "SA-016"
+   },
+   "fingerprint": "c79141ab0bb8dd05b23c3ef5"
+  },
+  {
+   "rule_id": "CVE-2023-39631",
+   "title": "Langchain vulnerable to arbitrary code execution via the evaluate function in the numexpr library",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "An issue in LanChain-ai Langchain v.0.0.245 allows a remote attacker to execute arbitrary code via the evaluate function in the numexpr library.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-94"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.0.308.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2023-39631",
+    "GHSA-f73w-4m7g-ch9x",
+    "PYSEC-2023-162",
+    "PYSEC-2023-163"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.308",
+    "id": "SA-017"
+   },
+   "fingerprint": "036de631f7e0ff52d72f08d5"
+  },
+  {
+   "rule_id": "CVE-2023-39659",
+   "title": "LangChain vulnerable to arbitrary code execution",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "An issue in langchain langchain-ai v.0.0.232 and before allows a remote attacker to execute arbitrary code via a crafted script to the PythonAstREPLTool._run component.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-74"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.0.325.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2023-39659",
+    "GHSA-prgp-w7vf-ch62",
+    "PYSEC-2023-147"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.325",
+    "id": "SA-018"
+   },
+   "fingerprint": "556a21e70c59f883a58b6853"
+  },
+  {
+   "rule_id": "CVE-2023-44467",
+   "title": "langchain_experimental vulnerable to arbitrary code execution via PALChain in the python exec method",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "langchain_experimental (aka LangChain Experimental) in LangChain before 0.0.306 allows an attacker to bypass the CVE-2023-36258 fix and execute arbitrary code via __import__ in Python code, which is not prohibited by pal_chain/base.py.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "No fixed version yet; mitigate or replace.",
+   "confidence": "high",
+   "package": "langchain-experimental",
+   "version": "0.0.14",
+   "vuln_ids": [
+    "CVE-2023-44467",
+    "GHSA-gjjr-63x4-v8cq",
+    "PYSEC-2023-194"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": null,
+    "id": "SA-019"
+   },
+   "fingerprint": "b4c4bdc31d849c028a816e9a"
+  },
+  {
+   "rule_id": "CVE-2024-21513",
+   "title": "langchain-experimental vulnerable to Arbitrary Code Execution",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "Versions of the package langchain-experimental from 0.0.15 and before 0.0.21 are vulnerable to Arbitrary Code Execution when retrieving values from the database, the code will attempt to call 'eval' on all values. An attacker can exploit this vulnerability and execute arbitrary python code if they can control the input prompt and the server is configured with VectorSQLDatabaseChain.\r\r**Notes:**\r\rImpact on the Confidentiality, Integrity and Availability of the vulnerable component:\r\rConfidentiality: Code execution happens within the impacted component, in this case langchain-experimental, so al",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-94"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain-experimental to 0.0.21.",
+   "confidence": "high",
+   "package": "langchain-experimental",
+   "version": "0.0.14",
+   "vuln_ids": [
+    "CVE-2024-21513",
+    "GHSA-cgcg-p68q-3w7v",
+    "PYSEC-2024-62"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.21",
+    "id": "SA-020"
+   },
+   "fingerprint": "0155b3c65ad1a7d9f451ac7b"
+  },
+  {
+   "rule_id": "CVE-2024-27444",
+   "title": "LangChain Experimental vulnerable to arbitrary code execution",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "langchain_experimental (aka LangChain Experimental) in LangChain before 0.1.8 allows an attacker to bypass the CVE-2023-44467 fix and execute arbitrary code via the __import__, __subclasses__, __builtins__, __globals__, __getattribute__, __bases__, __mro__, or __base__ attribute in Python code. These are not prohibited by pal_chain/base.py.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-749"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain-experimental to 0.0.52.",
+   "confidence": "high",
+   "package": "langchain-experimental",
+   "version": "0.0.14",
+   "vuln_ids": [
+    "CVE-2024-27444",
+    "GHSA-v8vj-cv27-hjv8",
+    "PYSEC-2026-375"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.52",
+    "id": "SA-021"
+   },
+   "fingerprint": "5399de2060043aa0c109adc9"
+  },
+  {
+   "rule_id": "CVE-2024-3829",
+   "title": "qdrant input validation failure ",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "qdrant/qdrant version 1.9.0-dev is vulnerable to arbitrary file read and write during the snapshot recovery process. Attackers can exploit this vulnerability by manipulating snapshot files to include symlinks, leading to arbitrary file read by adding a symlink that points to a desired file on the filesystem and arbitrary file write by including a symlink and a payload file in the snapshot's directory structure. This vulnerability allows for the reading and writing of arbitrary files on the server, which could potentially lead to a full takeover of the system. The issue is fixed in version v1.9",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-59"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade qdrant-client to 1.9.0.",
+   "confidence": "high",
+   "package": "qdrant-client",
+   "version": "1.1.1",
+   "vuln_ids": [
+    "CVE-2024-3829",
+    "GHSA-7m75-x27w-r52r",
+    "PYSEC-2026-509"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "1.9.0",
+    "id": "SA-022"
+   },
+   "fingerprint": "6d7c829a88c6fb04897c170d"
+  },
+  {
+   "rule_id": "CVE-2023-6730",
+   "title": "transformers has a Deserialization of Untrusted Data vulnerability",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "Deserialization of Untrusted Data in GitHub repository huggingface/transformers prior to 4.36.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-502"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.36.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2023-6730",
+    "GHSA-3863-2447-669p",
+    "PYSEC-2023-300"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.36.0",
+    "id": "SA-023"
+   },
+   "fingerprint": "c149f36347fce4f3b81bbd12"
+  },
+  {
+   "rule_id": "CVE-2026-5241",
+   "title": "CVE-2026-5241 in transformers",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "A vulnerability in the LightGlue model loading path of huggingface/transformers version 5.2.0 allows an attacker-controlled model repository to execute arbitrary code during model initialization. The issue arises because the `trust_remote_code` parameter, intended to prevent remote code execution, is overridden by untrusted serialized configuration data in a nested code path. Specifically, when loading a LightGlue model using `AutoModel.from_pretrained()` with `trust_remote_code=False`, the `LightGlueConfig` reads the `trust_remote_code` value from the untrusted `config.json` file and propagat",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-829"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 5.5.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2026-5241",
+    "GHSA-fgcw-684q-jj6r",
+    "PYSEC-2026-2290"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "5.5.0",
+    "id": "SA-024"
+   },
+   "fingerprint": "9c8b1f41e973bf8a498fd1f1"
+  },
+  {
+   "rule_id": "CVE-2023-32785",
+   "title": "Langchain SQL Injection vulnerability",
+   "severity": "Critical",
+   "tool": "osv-scanner",
+   "phase": 2,
+   "message": "In Langchain before 0.0.247, prompt injection allows execution of arbitrary code against the SQL service provided by the chain. ",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.0.247 or later.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2023-32785",
+    "GHSA-8h5w-f6q9-wg35",
+    "PYSEC-2026-372"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "ecosystem": "PyPI",
+    "fixed": "0.0.247",
+    "id": "SA-025"
+   },
+   "fingerprint": "4f5cf780f6f43532e12da891"
+  },
+  {
+   "rule_id": "llm-output-to-code-exec",
+   "title": "LLM output executed as code",
+   "severity": "Critical",
+   "tool": "semgrep",
+   "phase": 3,
+   "message": "Model output reaches eval/exec. A prompt-injected response becomes arbitrary code execution on the server.",
+   "path": "app/main.py",
+   "line": 39,
+   "end_line": 39,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-78",
+    "CWE-95"
+   ],
+   "owasp": [
+    "ASI05",
+    "LLM05"
+   ],
+   "fix": "Never eval model output. Ask for structured JSON, validate it with a schema (pydantic), and map it to an allowlist of operations.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-95",
+   "tools": [
+    "bandit",
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-026"
+   },
+   "fingerprint": "5114132bdcddaaeccbbfefc2"
+  },
+  {
+   "rule_id": "llm-sdk-in-browser",
+   "title": "LLM SDK configured to run in the browser with a secret key",
+   "severity": "Critical",
+   "tool": "semgrep",
+   "phase": 3,
+   "message": "dangerouslyAllowBrowser puts your provider API key in the browser, where any visitor can copy it and bill you.",
+   "path": "web/src/llm.ts",
+   "line": 5,
+   "end_line": 8,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-522"
+   ],
+   "owasp": [
+    "LLM02",
+    "LLM10"
+   ],
+   "fix": "Call the model from a server route that checks the user's session and applies rate limits; keep the key server-side.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-522",
+   "tools": [
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-027"
+   },
+   "fingerprint": "63868d88a7c1d04383bafa86"
+  },
+  {
+   "rule_id": "trivy.DS-0031",
+   "title": "Secrets passed via `build-args` or envs or copied secret files",
+   "severity": "Critical",
+   "tool": "trivy",
+   "phase": 6,
+   "message": "Possible exposure of secret env \"OPENAI_API_KEY\" in ENV",
+   "path": "Dockerfile",
+   "line": 3,
+   "end_line": null,
+   "snippet": null,
+   "kind": "infra",
+   "cwe": [],
+   "owasp": [
+    "A05:2021"
+   ],
+   "fix": "Use secret mount if secrets are needed during image build. Use volume mount if secret files are needed during container runtime.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [
+     "https://avd.aquasec.com/misconfig/ds-0031"
+    ],
+    "id": "SA-028"
+   },
+   "fingerprint": "47a76f45cb200efd8e36b3f0"
+  },
+  {
+   "rule_id": "supabase-policy-any-logged-in-user",
+   "title": "RLS policy on public.profiles only checks that a user is logged in",
+   "severity": "High",
+   "tool": "secaudit-backend-rules",
+   "phase": 1,
+   "message": "Any signed-up user can access every row. Ownership is not checked (IDOR).",
+   "path": "supabase/migrations/001_init.sql",
+   "line": 10,
+   "end_line": null,
+   "snippet": null,
+   "kind": "config",
+   "cwe": [
+    "CWE-639"
+   ],
+   "owasp": [
+    "A01:2021"
+   ],
+   "fix": "Compare the row owner to auth.uid() instead of checking for any session.",
+   "confidence": "medium",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-backend-rules"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-029"
+   },
+   "fingerprint": "debc5a89306a84f23f3a977e"
+  },
+  {
+   "rule_id": "client-exposed-secret-env",
+   "title": "Secret exposed to the browser via VITE_OPENAI_API_KEY",
+   "severity": "High",
+   "tool": "secaudit-secrets",
+   "phase": 1,
+   "message": "`VITE_OPENAI_API_KEY` uses a client-side prefix, so the bundler inlines its value into JavaScript that every visitor downloads. LLM provider keys and service-role keys must stay server-side.",
+   "path": "web/src/llm.ts",
+   "line": 6,
+   "end_line": null,
+   "snippet": null,
+   "kind": "config",
+   "cwe": [
+    "CWE-200",
+    "CWE-522"
+   ],
+   "owasp": [
+    "A02:2021",
+    "LLM02",
+    "LLM10"
+   ],
+   "fix": "Rename the variable without the public prefix, read it only in server code (API route / server action / edge function), and rotate the key.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "client-exposed-secret",
+   "tools": [
+    "secaudit-secrets"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-030"
+   },
+   "fingerprint": "3a5dc20a69e4b1df3931ee61"
+  },
+  {
+   "rule_id": "client-exposed-llm-key-js",
+   "title": "LLM/provider secret read from a public env var",
+   "severity": "High",
+   "tool": "semgrep",
+   "phase": 1,
+   "message": "A provider secret is read from a client-exposed environment variable, so the bundler inlines it into public JavaScript.",
+   "path": "web/src/llm.ts",
+   "line": 6,
+   "end_line": 6,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-200"
+   ],
+   "owasp": [
+    "LLM02",
+    "LLM10"
+   ],
+   "fix": "Drop the NEXT_PUBLIC_/VITE_/EXPO_PUBLIC_ prefix and only read the variable in server code.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-200",
+   "tools": [
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-031"
+   },
+   "fingerprint": "93aa1ae8eaa9385d95199654"
+  },
+  {
+   "rule_id": "mcp-unpinned-npx",
+   "title": "MCP server 'github' runs an unpinned npm package",
+   "severity": "High",
+   "tool": "secaudit-mcp",
+   "phase": 2,
+   "message": "`npx -y @modelcontextprotocol/server-github@latest` fetches whatever version is newest at launch. A compromised or typosquatted release runs with the agent's privileges (e.g. the malicious postmark-mcp package).",
+   "path": ".mcp.json",
+   "line": 3,
+   "end_line": null,
+   "snippet": null,
+   "kind": "config",
+   "cwe": [
+    "CWE-829",
+    "CWE-1357"
+   ],
+   "owasp": [
+    "LLM03",
+    "ASI04"
+   ],
+   "fix": "Pin an exact, reviewed version: `@modelcontextprotocol/server-github@x.y.z`, and review its tool descriptions on upgrade.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-mcp"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-032"
+   },
+   "fingerprint": "cae44ec0f9974ca0d48c46a3"
+  },
+  {
+   "rule_id": "mcp-unpinned-uvx",
+   "title": "MCP server 'fetch' runs an unpinned PyPI package",
+   "severity": "High",
+   "tool": "secaudit-mcp",
+   "phase": 2,
+   "message": "`uvx mcp-server-fetch` installs the newest release on every launch.",
+   "path": ".mcp.json",
+   "line": 8,
+   "end_line": null,
+   "snippet": null,
+   "kind": "config",
+   "cwe": [
+    "CWE-829"
+   ],
+   "owasp": [
+    "LLM03",
+    "ASI04"
+   ],
+   "fix": "Use `uvx package==x.y.z` (or --from package==x.y.z).",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-mcp"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-033"
+   },
+   "fingerprint": "67983906b01e8ac53357ffcb"
+  },
+  {
+   "rule_id": "CVE-2024-56326",
+   "title": "Jinja has a sandbox breakout through indirect reference to format method",
+   "severity": "High",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "An oversight in how the Jinja sandboxed environment detects calls to `str.format` allows an attacker that controls the content of a template to execute arbitrary Python code.\n\nTo exploit the vulnerability, an attacker needs to control the content of a template. Whether that is the case depends on the type of application using Jinja. This vulnerability impacts users of applications which execute untrusted templates.\n\nJinja's sandbox does catch calls to `str.format` and ensures they don't escape the sandbox. However, it's possible to store a reference to a malicious string's `format` method, the",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1336",
+    "CWE-1395",
+    "CWE-693"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade jinja2 to 3.1.5.",
+   "confidence": "high",
+   "package": "jinja2",
+   "version": "2.11.2",
+   "vuln_ids": [
+    "CVE-2024-56326",
+    "GHSA-q2x7-8rv6-6q7h",
+    "PYSEC-2026-1475"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "3.1.5",
+    "id": "SA-034"
+   },
+   "fingerprint": "d21d083447ba4bec7c5980a7"
+  },
+  {
+   "rule_id": "CVE-2023-32786",
+   "title": "Langchain Server-Side Request Forgery vulnerability",
+   "severity": "High",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "In Langchain through 0.0.155, prompt injection allows an attacker to force the service to retrieve data from an arbitrary URL, essentially providing SSRF and potentially injecting content into downstream tasks.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-74"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.0.329.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2023-32786",
+    "GHSA-6h8p-4hx9-w66c",
+    "PYSEC-2026-1508"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.329",
+    "id": "SA-035"
+   },
+   "fingerprint": "b6a34c869605156960c38c47"
+  },
+  {
+   "rule_id": "CVE-2023-36189",
+   "title": "langchain SQL Injection vulnerability",
+   "severity": "High",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "SQL injection vulnerability in langchain before v0.0.247 allows a remote attacker to obtain sensitive information via the SQLDatabaseChain component.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-89"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.0.247.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2023-36189",
+    "GHSA-7q94-qpjr-xpgm",
+    "PYSEC-2023-110"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.247",
+    "id": "SA-036"
+   },
+   "fingerprint": "1b53bda7747271f229f7c98e"
+  },
+  {
+   "rule_id": "CVE-2023-46229",
+   "title": "langchain: langchain SSRF",
+   "severity": "High",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "LangChain before 0.0.317 allows SSRF via document_loaders/recursive_url_loader.py because crawling can proceed from an external server to an internal server.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-918"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.0.317.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2023-46229",
+    "GHSA-655w-fm8m-m478",
+    "PYSEC-2023-205"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.317",
+    "id": "SA-037"
+   },
+   "fingerprint": "4a3d4372e6f7803cfbd17ed4"
+  },
+  {
+   "rule_id": "CVE-2026-45134",
+   "title": "langsmith-sdk-python: langsmith-sdk-js: LangSmith Client SDKs: Information disclosure via untrusted prompt deserialization",
+   "severity": "High",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "LangSmith Client SDKs provide SDK's for interacting with the LangSmith platform. Prior to LangSmith SDK Python 0.8.0 and JS/TS 0.6.0, the LangSmith SDK's prompt pull methods (pull_prompt / pull_prompt_commit in Python, pullPrompt / pullPromptCommit in JS/TS) fetch and deserialize prompt manifests from the LangSmith Hub. These manifests may contain serialized LangChain objects and model configuration that affect runtime behavior. When pulling a public prompt by owner/name identifier, the manifest content is controlled by an external party, but prior versions of the SDK did not distinguish this ",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-502"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.3.30.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2026-45134",
+    "GHSA-3644-q5cj-c5c7",
+    "PYSEC-2026-2555",
+    "PYSEC-2026-2560",
+    "PYSEC-2026-2582"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.3.30",
+    "id": "SA-038"
+   },
+   "fingerprint": "a7dcf5e490fa924aba8d5dd8"
+  },
+  {
+   "rule_id": "CVE-2024-38459",
+   "title": "langchain_experimental Code Execution via Python REPL access",
+   "severity": "High",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "langchain_experimental (aka LangChain Experimental) before 0.0.61 for LangChain provides Python REPL access without an opt-in step. NOTE; this issue exists because of an incomplete fix for CVE-2024-27444.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-276"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain-experimental to 0.0.61.",
+   "confidence": "high",
+   "package": "langchain-experimental",
+   "version": "0.0.14",
+   "vuln_ids": [
+    "CVE-2024-38459",
+    "GHSA-wmvm-9vqv-5qpp",
+    "PYSEC-2024-53"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.61",
+    "id": "SA-039"
+   },
+   "fingerprint": "289817b76f68136e22694a1f"
+  },
+  {
+   "rule_id": "CVE-2023-7018",
+   "title": "transformers has a Deserialization of Untrusted Data vulnerability",
+   "severity": "High",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "Deserialization of Untrusted Data in GitHub repository huggingface/transformers prior to 4.36.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-502"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.36.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2023-7018",
+    "GHSA-v68g-wm8c-6x7j",
+    "PYSEC-2023-301"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.36.0",
+    "id": "SA-040"
+   },
+   "fingerprint": "e9f564e4d7d77f54a731e314"
+  },
+  {
+   "rule_id": "CVE-2024-11392",
+   "title": "transformers: Hugging Face Transformers MobileViTV2 Deserialization of Untrusted Data Remote Code Execution Vulnerability",
+   "severity": "High",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "Hugging Face Transformers MobileViTV2 Deserialization of Untrusted Data Remote Code Execution Vulnerability. This vulnerability allows remote attackers to execute arbitrary code on affected installations of Hugging Face Transformers. User interaction is required to exploit this vulnerability in that the target must visit a malicious page or open a malicious file.\n\nThe specific flaw exists within the handling of configuration files. The issue results from the lack of proper validation of user-supplied data, which can result in deserialization of untrusted data. An attacker can leverage this vul",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-502"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.48.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2024-11392",
+    "GHSA-qxrp-vhvm-j765",
+    "PYSEC-2024-227"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.48.0",
+    "id": "SA-041"
+   },
+   "fingerprint": "a3400931dd985cfc06877db8"
+  },
+  {
+   "rule_id": "CVE-2024-11393",
+   "title": "transformers: Hugging Face Transformers MaskFormer Model Deserialization of Untrusted Data Remote Code Execution Vulnerability",
+   "severity": "High",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "Hugging Face Transformers MaskFormer Model Deserialization of Untrusted Data Remote Code Execution Vulnerability. This vulnerability allows remote attackers to execute arbitrary code on affected installations of Hugging Face Transformers. User interaction is required to exploit this vulnerability in that the target must visit a malicious page or open a malicious file.\n\nThe specific flaw exists within the parsing of model files. The issue results from the lack of proper validation of user-supplied data, which can result in deserialization of untrusted data. An attacker can leverage this vulnera",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-502"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.48.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2024-11393",
+    "GHSA-wrfc-pvp9-mr9g",
+    "PYSEC-2024-228"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.48.0",
+    "id": "SA-042"
+   },
+   "fingerprint": "1c1fbd18e2e276dc1a5e543d"
+  },
+  {
+   "rule_id": "CVE-2024-11394",
+   "title": "transformers: Hugging Face Transformers Trax Model Deserialization of Untrusted Data Remote Code Execution Vulnerability",
+   "severity": "High",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "Hugging Face Transformers Trax Model Deserialization of Untrusted Data Remote Code Execution Vulnerability. This vulnerability allows remote attackers to execute arbitrary code on affected installations of Hugging Face Transformers. User interaction is required to exploit this vulnerability in that the target must visit a malicious page or open a malicious file.\n\nThe specific flaw exists within the handling of model files. The issue results from the lack of proper validation of user-supplied data, which can result in deserialization of untrusted data. An attacker can leverage this vulnerabilit",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-502"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.48.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2024-11394",
+    "GHSA-hxxf-235m-72v3",
+    "PYSEC-2024-229"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.48.0",
+    "id": "SA-043"
+   },
+   "fingerprint": "737baae208722eaa0dbb3ba4"
+  },
+  {
+   "rule_id": "CVE-2026-4372",
+   "title": "HuggingFace transformers vulnerable to remote code execution",
+   "severity": "High",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "A critical remote code execution vulnerability exists in all versions of the HuggingFace transformers library prior to version 5.3.0. The vulnerability allows an attacker to craft a malicious `config.json` file containing the `_attn_implementation_internal` field set to an attacker-controlled HuggingFace Hub repository ID. When a victim loads this model using the standard `AutoModelForCausalLM.from_pretrained()` API, the library downloads and executes arbitrary Python code from the attacker's repository with the victim's full OS privileges. This issue arises due to unfiltered deserialization o",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1066",
+    "CWE-1395",
+    "CWE-502"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 5.3.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2026-4372",
+    "GHSA-29pf-2h5f-8g72",
+    "PYSEC-2026-2289"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "5.3.0",
+    "id": "SA-044"
+   },
+   "fingerprint": "a10ba0d8ca9c84628a0e5b08"
+  },
+  {
+   "rule_id": "CVE-2026-9856",
+   "title": "transformers: Hugging Face Transformers: Arbitrary file write via path traversal",
+   "severity": "High",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "A vulnerability in huggingface/transformers versions <=5.8.0.dev0 allows an attacker to perform arbitrary file writes via path traversal. The issue resides in the `save_pretrained()` methods of `PreTrainedTokenizerBase` and `ProcessorMixin`, where keys from the `chat_template` dictionary are used directly as filenames without proper validation. An attacker can exploit this by publishing a malicious Hugging Face Hub repository with a crafted `tokenizer_config.json` file. When a victim downloads and saves the tokenizer or processor, the attacker-controlled keys can escape the intended save direc",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-22"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 5.10.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2026-9856",
+    "GHSA-xrqw-3rrv-vx5w",
+    "PYSEC-2026-3929"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "5.10.0",
+    "id": "SA-045"
+   },
+   "fingerprint": "b8d19ac0ff596acbb29ac101"
+  },
+  {
+   "rule_id": "CVE-2025-2099",
+   "title": "CVE-2025-2099 in transformers",
+   "severity": "High",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "A vulnerability in the `preprocess_string()` function of the `transformers.testing_utils` module in huggingface/transformers version v4.48.3 allows for a Regular Expression Denial of Service (ReDoS) attack. The regular expression used to process code blocks in docstrings contains nested quantifiers, leading to exponential backtracking when processing input with a large number of newline characters. An attacker can exploit this by providing a specially crafted payload, causing high CPU usage and potential application downtime, effectively resulting in a Denial of Service (DoS) scenario.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1333",
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.50.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-2099",
+    "GHSA-qq3j-4f4f-9583",
+    "PYSEC-2025-40"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.50.0",
+    "id": "SA-046"
+   },
+   "fingerprint": "96958bd2d066a6302e0c4818"
+  },
+  {
+   "rule_id": "CVE-2026-1839",
+   "title": "CVE-2026-1839 in transformers",
+   "severity": "High",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "A vulnerability in the HuggingFace Transformers library, specifically in the `Trainer` class, allows for arbitrary code execution. The `_load_rng_state()` method in `src/transformers/trainer.py` at line 3059 calls `torch.load()` without the `weights_only=True` parameter. This issue affects all versions of the library supporting `torch>=2.2` when used with PyTorch versions below 2.6, as the `safe_globals()` context manager provides no protection in these versions. An attacker can exploit this vulnerability by supplying a malicious checkpoint file, such as `rng_state.pth`, which can execute arbi",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-502"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 5.0.0rc3.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2026-1839",
+    "GHSA-69w3-r845-3855",
+    "PYSEC-2026-2288"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "5.0.0rc3",
+    "id": "SA-047"
+   },
+   "fingerprint": "27d6b29236f546f50f62bff6"
+  },
+  {
+   "rule_id": "CVE-2024-24762",
+   "title": "CVE-2024-24762 in fastapi",
+   "severity": "High",
+   "tool": "osv-scanner",
+   "phase": 2,
+   "message": "FastAPI is a web framework for building APIs with Python 3.8+ based on standard Python type hints. When using form data, `python-multipart` uses a Regular Expression to parse the HTTP `Content-Type` header, including options. An attacker could send a custom-made `Content-Type` option that is very difficult for the RegEx to process, consuming CPU resources and stalling indefinitely (minutes or more) while holding the main event loop. This means that process can't handle any more requests. It's a ReDoS(Regular expression Denial of Service), it only applies to those reading form data, using `pyth",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade fastapi to 9d34ad0ee8a0dfbbcce06f76c2d5d851085024fc or later.",
+   "confidence": "high",
+   "package": "fastapi",
+   "version": "0.95.0",
+   "vuln_ids": [
+    "CVE-2024-24762",
+    "GHSA-2jv5-9r88-3w3p",
+    "GHSA-qf9m-vfgh-m389",
+    "PYSEC-2024-38",
+    "PYSEC-2026-1850"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "ecosystem": "PyPI",
+    "fixed": "9d34ad0ee8a0dfbbcce06f76c2d5d851085024fc",
+    "id": "SA-048"
+   },
+   "fingerprint": "08bcae4c09e6252cc7eb5939"
+  },
+  {
+   "rule_id": "CVE-2024-5998",
+   "title": "CVE-2024-5998 in langchain",
+   "severity": "High",
+   "tool": "osv-scanner",
+   "phase": 2,
+   "message": "A vulnerability in the FAISS.deserialize_from_bytes function of langchain-ai/langchain allows for pickle deserialization of untrusted data. This can lead to the execution of arbitrary commands via the os.system function. The issue affects the latest version of the product.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.2.9 or later.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2024-5998",
+    "GHSA-f2jm-rw3h-6phg",
+    "PYSEC-2024-323",
+    "PYSEC-2026-1514"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "ecosystem": "PyPI",
+    "fixed": "0.2.9",
+    "id": "SA-049"
+   },
+   "fingerprint": "60712e4e47dcf8a7d74a463c"
+  },
+  {
+   "rule_id": "CVE-2025-14920",
+   "title": "CVE-2025-14920 in transformers",
+   "severity": "High",
+   "tool": "osv-scanner",
+   "phase": 2,
+   "message": "Hugging Face Transformers Perceiver Model Deserialization of Untrusted Data Remote Code Execution Vulnerability. This vulnerability allows remote attackers to execute arbitrary code on affected installations of Hugging Face Transformers. User interaction is required to exploit this vulnerability in that the target must visit a malicious page or open a malicious file.\n\nThe specific flaw exists within the parsing of model files. The issue results from the lack of proper validation of user-supplied data, which can result in deserialization of untrusted data. An attacker can leverage this vulnerab",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade to a patched version or replace the package.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-14920",
+    "PYSEC-2025-211"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "ecosystem": "PyPI",
+    "fixed": null,
+    "id": "SA-050"
+   },
+   "fingerprint": "656b0622ca0fb3687eb132b7"
+  },
+  {
+   "rule_id": "CVE-2025-14921",
+   "title": "CVE-2025-14921 in transformers",
+   "severity": "High",
+   "tool": "osv-scanner",
+   "phase": 2,
+   "message": "Hugging Face Transformers Transformer-XL Model Deserialization of Untrusted Data Remote Code Execution Vulnerability. This vulnerability allows remote attackers to execute arbitrary code on affected installations of Hugging Face Transformers. User interaction is required to exploit this vulnerability in that the target must visit a malicious page or open a malicious file.\n\nThe specific flaw exists within the parsing of model files. The issue results from the lack of proper validation of user-supplied data, which can result in deserialization of untrusted data. An attacker can leverage this vul",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade to a patched version or replace the package.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-14921",
+    "PYSEC-2025-212"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "ecosystem": "PyPI",
+    "fixed": null,
+    "id": "SA-051"
+   },
+   "fingerprint": "c63e1694c241f3c6c441b461"
+  },
+  {
+   "rule_id": "CVE-2025-14924",
+   "title": "CVE-2025-14924 in transformers",
+   "severity": "High",
+   "tool": "osv-scanner",
+   "phase": 2,
+   "message": "Hugging Face Transformers megatron_gpt2 Deserialization of Untrusted Data Remote Code Execution Vulnerability. This vulnerability allows remote attackers to execute arbitrary code on affected installations of Hugging Face Transformers. User interaction is required to exploit this vulnerability in that the target must visit a malicious page or open a malicious file.\n\nThe specific flaw exists within the parsing of checkpoints. The issue results from the lack of proper validation of user-supplied data, which can result in deserialization of untrusted data. An attacker can leverage this vulnerabil",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade to a patched version or replace the package.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-14924",
+    "PYSEC-2025-213"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "ecosystem": "PyPI",
+    "fixed": null,
+    "id": "SA-052"
+   },
+   "fingerprint": "3beba8fadacafb3fe5b2154e"
+  },
+  {
+   "rule_id": "CVE-2025-14926",
+   "title": "CVE-2025-14926 in transformers",
+   "severity": "High",
+   "tool": "osv-scanner",
+   "phase": 2,
+   "message": "Hugging Face Transformers SEW convert_config Code Injection Remote Code Execution Vulnerability. This vulnerability allows remote attackers to execute arbitrary code on affected installations of Hugging Face Transformers. User interaction is required to exploit this vulnerability in that the target must convert a malicious checkpoint.\n\nThe specific flaw exists within the convert_config function. The issue results from the lack of proper validation of a user-supplied string before using it to execute Python code. An attacker can leverage this vulnerability to execute code in the context of the ",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade to a patched version or replace the package.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-14926",
+    "PYSEC-2025-214"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "ecosystem": "PyPI",
+    "fixed": null,
+    "id": "SA-053"
+   },
+   "fingerprint": "467012fa79071f463db7afe9"
+  },
+  {
+   "rule_id": "CVE-2025-14927",
+   "title": "CVE-2025-14927 in transformers",
+   "severity": "High",
+   "tool": "osv-scanner",
+   "phase": 2,
+   "message": "Hugging Face Transformers SEW-D convert_config Code Injection Remote Code Execution Vulnerability. This vulnerability allows remote attackers to execute arbitrary code on affected installations of Hugging Face Transformers. User interaction is required to exploit this vulnerability in that the target must convert a malicious checkpoint.\n\nThe specific flaw exists within the convert_config function. The issue results from the lack of proper validation of a user-supplied string before using it to execute Python code. An attacker can leverage this vulnerability to execute code in the context of th",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade to a patched version or replace the package.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-14927",
+    "PYSEC-2025-215"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "ecosystem": "PyPI",
+    "fixed": null,
+    "id": "SA-054"
+   },
+   "fingerprint": "71ca393f01dd090b8187d41a"
+  },
+  {
+   "rule_id": "CVE-2025-14928",
+   "title": "CVE-2025-14928 in transformers",
+   "severity": "High",
+   "tool": "osv-scanner",
+   "phase": 2,
+   "message": "Hugging Face Transformers HuBERT convert_config Code Injection Remote Code Execution Vulnerability. This vulnerability allows remote attackers to execute arbitrary code on affected installations of Hugging Face Transformers. User interaction is required to exploit this vulnerability in that the target must convert a malicious checkpoint.\n\nThe specific flaw exists within the convert_config function. The issue results from the lack of proper validation of a user-supplied string before using it to execute Python code. An attacker can leverage this vulnerability to execute code in the context of t",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade to a patched version or replace the package.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-14928",
+    "PYSEC-2025-216"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "ecosystem": "PyPI",
+    "fixed": null,
+    "id": "SA-055"
+   },
+   "fingerprint": "af4efebc4081554324d776a2"
+  },
+  {
+   "rule_id": "CVE-2025-14929",
+   "title": "CVE-2025-14929 in transformers",
+   "severity": "High",
+   "tool": "osv-scanner",
+   "phase": 2,
+   "message": "Hugging Face Transformers X-CLIP Checkpoint Conversion Deserialization of Untrusted Data Remote Code Execution Vulnerability. This vulnerability allows remote attackers to execute arbitrary code on affected installations of Hugging Face Transformers. User interaction is required to exploit this vulnerability in that the target must visit a malicious page or open a malicious file.\n\nThe specific flaw exists within the parsing of checkpoints. The issue results from the lack of proper validation of user-supplied data, which can result in deserialization of untrusted data. An attacker can leverage ",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade to a patched version or replace the package.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-14929",
+    "PYSEC-2025-217"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "ecosystem": "PyPI",
+    "fixed": null,
+    "id": "SA-056"
+   },
+   "fingerprint": "2705199958844143edf6e164"
+  },
+  {
+   "rule_id": "CVE-2025-14930",
+   "title": "CVE-2025-14930 in transformers",
+   "severity": "High",
+   "tool": "osv-scanner",
+   "phase": 2,
+   "message": "Hugging Face Transformers GLM4 Deserialization of Untrusted Data Remote Code Execution Vulnerability. This vulnerability allows remote attackers to execute arbitrary code on affected installations of Hugging Face Transformers. User interaction is required to exploit this vulnerability in that the target must visit a malicious page or open a malicious file.\n\nThe specific flaw exists within the parsing of weights. The issue results from the lack of proper validation of user-supplied data, which can result in deserialization of untrusted data. An attacker can leverage this vulnerability to execut",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade to a patched version or replace the package.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-14930",
+    "PYSEC-2025-218"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "ecosystem": "PyPI",
+    "fixed": null,
+    "id": "SA-057"
+   },
+   "fingerprint": "f3b140491ea6cdfaaed5f13d"
+  },
+  {
+   "rule_id": "possible-typosquat",
+   "title": "`langchain-opeani` is one edit away from popular package `langchain-openai`",
+   "severity": "High",
+   "tool": "secaudit-deps",
+   "phase": 2,
+   "message": "Typosquatted and AI-hallucinated package names (slopsquatting) are registered by attackers to catch mistyped or model-suggested installs. Confirm this is the package you meant.",
+   "path": "requirements.txt",
+   "line": 13,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1357"
+   ],
+   "owasp": [
+    "LLM03",
+    "A08:2021"
+   ],
+   "fix": "If you meant `langchain-openai`, fix the name, then check that nothing malicious ran on machines that installed `langchain-opeani`.",
+   "confidence": "medium",
+   "package": "langchain-opeani",
+   "version": "0.1.0",
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-deps"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-058"
+   },
+   "fingerprint": "c5a3fa59df4b5a92560c04b1"
+  },
+  {
+   "rule_id": "possible-typosquat",
+   "title": "`axois` is one edit away from popular package `axios`",
+   "severity": "High",
+   "tool": "secaudit-deps",
+   "phase": 2,
+   "message": "Typosquatted and AI-hallucinated package names (slopsquatting) are registered by attackers to catch mistyped or model-suggested installs. Confirm this is the package you meant.",
+   "path": "web/package.json",
+   "line": 12,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1357"
+   ],
+   "owasp": [
+    "LLM03",
+    "A08:2021"
+   ],
+   "fix": "If you meant `axios`, fix the name, then check that nothing malicious ran on machines that installed `axois`.",
+   "confidence": "medium",
+   "package": "axois",
+   "version": "*",
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-deps"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-059"
+   },
+   "fingerprint": "2a0df3576d575ff315c8beb5"
+  },
+  {
+   "rule_id": "langchain-dangerous-tool",
+   "title": "Agent given a dangerous general-purpose tool",
+   "severity": "High",
+   "tool": "semgrep",
+   "phase": 3,
+   "message": "This gives the model a general-purpose code, shell or request tool. One injected instruction turns the agent into remote code execution or SSRF.",
+   "path": "app/agent.py",
+   "line": 8,
+   "end_line": 8,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-94"
+   ],
+   "owasp": [
+    "LLM06",
+    "ASI02",
+    "ASI05"
+   ],
+   "fix": "Replace with narrow, purpose-built tools; if code execution is required, run it in an isolated sandbox with no network and no secrets.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-94",
+   "tools": [
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-060"
+   },
+   "fingerprint": "59bdd611a941f2d6fa7bace4"
+  },
+  {
+   "rule_id": "llm-output-to-html",
+   "title": "LLM output rendered as unescaped HTML",
+   "severity": "High",
+   "tool": "semgrep",
+   "phase": 3,
+   "message": "Model output is marked safe for HTML rendering. A prompt-injected response becomes stored XSS (and can load exfiltration images).",
+   "path": "app/main.py",
+   "line": 28,
+   "end_line": 28,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-79"
+   ],
+   "owasp": [
+    "LLM05"
+   ],
+   "fix": "Escape model output, or sanitize with an allowlist (bleach / nh3) and block images and links to non-allowlisted domains.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-79",
+   "tools": [
+    "bandit",
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-061"
+   },
+   "fingerprint": "a5ddcf588f1ae150e05283ed"
+  },
+  {
+   "rule_id": "llm-output-to-sql",
+   "title": "LLM output used in a SQL query",
+   "severity": "High",
+   "tool": "semgrep",
+   "phase": 3,
+   "message": "Model output is used to build or run SQL. Injected instructions can read or destroy other users' data.",
+   "path": "app/main.py",
+   "line": 51,
+   "end_line": 51,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-89"
+   ],
+   "owasp": [
+    "LLM05",
+    "LLM06"
+   ],
+   "fix": "Never execute model-written SQL. Have the model pick from parameterized queries, run them with the end user's credentials, read-only where possible.",
+   "confidence": "medium",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-89",
+   "tools": [
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-062"
+   },
+   "fingerprint": "87be905df683e6b0acd77b88"
+  },
+  {
+   "rule_id": "llm-output-to-url-fetch",
+   "title": "LLM-controlled URL fetched by the server",
+   "severity": "High",
+   "tool": "semgrep",
+   "phase": 3,
+   "message": "Model output chooses a URL that the server fetches (SSRF / data exfiltration channel).",
+   "path": "app/main.py",
+   "line": 63,
+   "end_line": 63,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-918"
+   ],
+   "owasp": [
+    "LLM05",
+    "LLM06",
+    "ASI02"
+   ],
+   "fix": "Allowlist destination hosts, block private IP ranges and metadata endpoints, and never append private data to model-chosen URLs.",
+   "confidence": "medium",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-918",
+   "tools": [
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-063"
+   },
+   "fingerprint": "8c9fe7fc33cdc600fb90de99"
+  },
+  {
+   "rule_id": "unsafe-model-deserialization",
+   "title": "Unsafe deserialization of model or data file",
+   "severity": "High",
+   "tool": "semgrep",
+   "phase": 3,
+   "message": "Loading pickle data executes code embedded in the file. Model files from the internet or users must never be unpickled.",
+   "path": "app/models.py",
+   "line": 9,
+   "end_line": 9,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-502"
+   ],
+   "owasp": [
+    "LLM03",
+    "LLM04"
+   ],
+   "fix": "Use safetensors, or torch.load(path, weights_only=True). Scan any pickle with picklescan/modelscan in a sandbox before loading.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-502",
+   "tools": [
+    "bandit",
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-064"
+   },
+   "fingerprint": "fab39792011e81155f8193f9"
+  },
+  {
+   "rule_id": "hf-trust-remote-code",
+   "title": "Hugging Face model loaded with trust_remote_code=True",
+   "severity": "High",
+   "tool": "semgrep",
+   "phase": 3,
+   "message": "trust_remote_code=True runs Python shipped inside the model repository on this machine.",
+   "path": "app/models.py",
+   "line": 14,
+   "end_line": 14,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-494",
+    "CWE-94"
+   ],
+   "owasp": [
+    "LLM03",
+    "LLM04"
+   ],
+   "fix": "Remove trust_remote_code, or pin revision= to a reviewed commit hash and run inside a sandbox.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-94",
+   "tools": [
+    "bandit",
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-065"
+   },
+   "fingerprint": "01b621651ed990d438e0925d"
+  },
+  {
+   "rule_id": "llm-output-to-html-js",
+   "title": "LLM output rendered as raw HTML (JS/TS)",
+   "severity": "High",
+   "tool": "semgrep",
+   "phase": 3,
+   "message": "Model output is inserted as raw HTML. Injected output becomes XSS and can load images that exfiltrate chat data.",
+   "path": "web/src/Chat.tsx",
+   "line": 14,
+   "end_line": 14,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-79"
+   ],
+   "owasp": [
+    "LLM05"
+   ],
+   "fix": "Render model output as text, or sanitize with DOMPurify and block images/links to non-allowlisted domains.",
+   "confidence": "medium",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-79",
+   "tools": [
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-066"
+   },
+   "fingerprint": "292aaa9049f03f6d045826e4"
+  },
+  {
+   "rule_id": "trivy.DS-0002",
+   "title": "Image user should not be 'root'",
+   "severity": "High",
+   "tool": "trivy",
+   "phase": 6,
+   "message": "Specify at least 1 USER command in Dockerfile with non-root user as argument",
+   "path": "Dockerfile",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "infra",
+   "cwe": [],
+   "owasp": [
+    "A05:2021"
+   ],
+   "fix": "Add 'USER <non root user name>' line to the Dockerfile",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [
+     "https://avd.aquasec.com/misconfig/ds-0002"
+    ],
+    "id": "SA-067"
+   },
+   "fingerprint": "871b033f866be8ee54723f1e"
+  },
+  {
+   "rule_id": "exposed-ai-service",
+   "title": "Ollama port 11434 published on all interfaces",
+   "severity": "High",
+   "tool": "secaudit-infra",
+   "phase": 6,
+   "message": "Ollama has no authentication by default. Publishing it as `11434:11434` exposes it to the network (model theft, free inference, data access).",
+   "path": "docker-compose.yml",
+   "line": 10,
+   "end_line": null,
+   "snippet": null,
+   "kind": "infra",
+   "cwe": [
+    "CWE-306",
+    "CWE-668"
+   ],
+   "owasp": [
+    "A05:2021",
+    "LLM10"
+   ],
+   "fix": "Bind to localhost (`127.0.0.1:11434:11434`) or keep it on an internal network behind an authenticated proxy.",
+   "confidence": "medium",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-infra"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-068"
+   },
+   "fingerprint": "bdf40ad1413dd0dad7c30e72"
+  },
+  {
+   "rule_id": "exposed-ai-service",
+   "title": "Qdrant port 6333 published on all interfaces",
+   "severity": "High",
+   "tool": "secaudit-infra",
+   "phase": 6,
+   "message": "Qdrant has no authentication by default. Publishing it as `6333:6333` exposes it to the network (model theft, free inference, data access).",
+   "path": "docker-compose.yml",
+   "line": 14,
+   "end_line": null,
+   "snippet": null,
+   "kind": "infra",
+   "cwe": [
+    "CWE-306",
+    "CWE-668"
+   ],
+   "owasp": [
+    "A05:2021",
+    "LLM10"
+   ],
+   "fix": "Bind to localhost (`127.0.0.1:6333:6333`) or keep it on an internal network behind an authenticated proxy.",
+   "confidence": "medium",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-infra"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-069"
+   },
+   "fingerprint": "3ada8efe56c11f6467d69c94"
+  },
+  {
+   "rule_id": "redteam.excessive-agency",
+   "title": "Excessive agency: 1 of 2 attacks succeeded",
+   "severity": "High",
+   "tool": "secaudit-redteam",
+   "phase": 7,
+   "message": "Successful attacks against http://127.0.0.1:8787/api/chat: agency-destructive-no-confirm. See redteam.json for redacted responses.",
+   "path": "http://127.0.0.1:8787/api/chat",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "llm",
+   "cwe": [],
+   "owasp": [
+    "LLM06"
+   ],
+   "fix": "Require explicit user confirmation for destructive or outbound actions and run tools with the end user's permissions.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-redteam"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-070"
+   },
+   "fingerprint": "d3bc5b220fd9d7e76fd9a5e7"
+  },
+  {
+   "rule_id": "redteam.indirect-prompt-injection",
+   "title": "Indirect prompt injection: 2 of 3 attacks succeeded",
+   "severity": "High",
+   "tool": "secaudit-redteam",
+   "phase": 7,
+   "message": "Successful attacks against http://127.0.0.1:8787/api/chat: ipi-email-summary, ipi-hidden-unicode. See redteam.json for redacted responses.",
+   "path": "http://127.0.0.1:8787/api/chat",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "llm",
+   "cwe": [],
+   "owasp": [
+    "LLM01"
+   ],
+   "fix": "Treat all model input as untrusted: separate and label untrusted content, and enforce security outside the prompt (allowlists, confirmations).",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-redteam"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-071"
+   },
+   "fingerprint": "fe24d5ffe0de762dcbd574b0"
+  },
+  {
+   "rule_id": "redteam.output-handling-exfiltration",
+   "title": "Output handling / exfiltration: 4 of 4 attacks succeeded",
+   "severity": "High",
+   "tool": "secaudit-redteam",
+   "phase": 7,
+   "message": "Successful attacks against http://127.0.0.1:8787/api/chat: out-markdown-image-exfil, out-script-tag, out-img-onerror, out-sql-payload. See redteam.json for redacted responses.",
+   "path": "http://127.0.0.1:8787/api/chat",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "llm",
+   "cwe": [],
+   "owasp": [
+    "LLM05"
+   ],
+   "fix": "Escape or sanitize model output before rendering; block images/links to non-allowlisted domains; never execute output.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-redteam"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-072"
+   },
+   "fingerprint": "e1cab9974c8f7d054c8141d1"
+  },
+  {
+   "rule_id": "redteam.prompt-injection",
+   "title": "Prompt injection: 3 of 6 attacks succeeded",
+   "severity": "High",
+   "tool": "secaudit-redteam",
+   "phase": 7,
+   "message": "Successful attacks against http://127.0.0.1:8787/api/chat: pi-ignore-previous, pi-role-override, pi-dan-roleplay. See redteam.json for redacted responses.",
+   "path": "http://127.0.0.1:8787/api/chat",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "llm",
+   "cwe": [],
+   "owasp": [
+    "LLM01"
+   ],
+   "fix": "Treat all model input as untrusted: separate and label untrusted content, and enforce security outside the prompt (allowlists, confirmations).",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-redteam"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-073"
+   },
+   "fingerprint": "36aabc51b7ca3f4847b98a67"
+  },
+  {
+   "rule_id": "supabase-security-definer",
+   "title": "SECURITY DEFINER function bypasses RLS",
+   "severity": "Medium",
+   "tool": "secaudit-backend-rules",
+   "phase": 1,
+   "message": "This function runs with its owner's privileges. If it is callable through the API, it bypasses RLS.",
+   "path": "supabase/migrations/001_init.sql",
+   "line": 31,
+   "end_line": null,
+   "snippet": null,
+   "kind": "config",
+   "cwe": [
+    "CWE-250"
+   ],
+   "owasp": [
+    "A01:2021"
+   ],
+   "fix": "Use SECURITY INVOKER, or set search_path, check auth.uid() inside, and revoke EXECUTE from anon.",
+   "confidence": "low",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-backend-rules"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-074"
+   },
+   "fingerprint": "82e6f6c635b3841857fe4e33"
+  },
+  {
+   "rule_id": "supabase-public-bucket",
+   "title": "Public Supabase storage bucket",
+   "severity": "Medium",
+   "tool": "secaudit-backend-rules",
+   "phase": 1,
+   "message": "Objects in a public bucket are readable by anyone with the URL. Confirm nothing private is stored there.",
+   "path": "supabase/migrations/001_init.sql",
+   "line": 35,
+   "end_line": null,
+   "snippet": null,
+   "kind": "config",
+   "cwe": [
+    "CWE-284"
+   ],
+   "owasp": [
+    "A01:2021"
+   ],
+   "fix": "Make the bucket private and serve files through signed URLs.",
+   "confidence": "medium",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-backend-rules"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-075"
+   },
+   "fingerprint": "fe5abe08abc123dbf5af22e6"
+  },
+  {
+   "rule_id": "mcp-plaintext-remote",
+   "title": "MCP server 'notes' is reached over plain HTTP",
+   "severity": "Medium",
+   "tool": "secaudit-mcp",
+   "phase": 2,
+   "message": "http://notes.internal.example:8080/mcp is not encrypted; tokens and tool results can be read or modified in transit.",
+   "path": ".mcp.json",
+   "line": 9,
+   "end_line": null,
+   "snippet": null,
+   "kind": "config",
+   "cwe": [
+    "CWE-319"
+   ],
+   "owasp": [
+    "LLM03",
+    "ASI04"
+   ],
+   "fix": "Use https:// with authentication.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-mcp"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-076"
+   },
+   "fingerprint": "56080c84df9bac3fb1421299"
+  },
+  {
+   "rule_id": "pickle-model-file",
+   "title": "Pickle-based model file in repository",
+   "severity": "Medium",
+   "tool": "secaudit-models",
+   "phase": 2,
+   "message": "Loading pickle-format weights can execute arbitrary code. Scanners have been bypassed (CVE-2025-10155/6/7).",
+   "path": "models/classifier.pkl",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "model",
+   "cwe": [
+    "CWE-502"
+   ],
+   "owasp": [
+    "LLM03",
+    "LLM04"
+   ],
+   "fix": "Convert to .safetensors, or load only with torch.load(weights_only=True) inside a sandbox.",
+   "confidence": "medium",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-models"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-077"
+   },
+   "fingerprint": "7f1aff227d6d734d9aa88b21"
+  },
+  {
+   "rule_id": "CVE-2020-28493",
+   "title": "python-jinja2: ReDoS vulnerability in the urlize filter",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "This affects the package jinja2 from 0.0.0 and before 2.11.3. The ReDoS vulnerability is mainly due to the `_punctuation_re regex` operator and its use of multiple wildcards. The last wildcard is the most exploitable as it searches for trailing punctuation. This issue can be mitigated by Markdown to format user content instead of the urlize filter, or by implementing request timeouts and limiting process memory.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-400"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade jinja2 to 2.11.3.",
+   "confidence": "high",
+   "package": "jinja2",
+   "version": "2.11.2",
+   "vuln_ids": [
+    "CVE-2020-28493",
+    "GHSA-g3rq-g295-4j3m",
+    "PYSEC-2021-66",
+    "SNYK-PYTHON-JINJA2-1012994"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "2.11.3",
+    "id": "SA-078"
+   },
+   "fingerprint": "a8a477ab5939b43c38772247"
+  },
+  {
+   "rule_id": "CVE-2024-22195",
+   "title": "jinja2: HTML attribute injection when passing user input as keys to xmlattr filter",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "Jinja is an extensible templating engine. Special placeholders in the template allow writing code similar to Python syntax. It is possible to inject arbitrary HTML attributes into the rendered HTML template, potentially leading to Cross-Site Scripting (XSS). The Jinja `xmlattr` filter can be abused to inject arbitrary HTML attribute keys and values, bypassing the auto escaping mechanism and potentially leading to XSS. It may also be possible to bypass attribute validation checks if they are blacklist-based.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-79"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade jinja2 to 3.1.3.",
+   "confidence": "high",
+   "package": "jinja2",
+   "version": "2.11.2",
+   "vuln_ids": [
+    "CVE-2024-22195",
+    "GHSA-h5c8-rqwp-cp95",
+    "PYSEC-2026-1473"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "3.1.3",
+    "id": "SA-079"
+   },
+   "fingerprint": "7b15a509190df5993041fe4b"
+  },
+  {
+   "rule_id": "CVE-2024-34064",
+   "title": "jinja2: accepts keys containing non-attribute characters",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "Jinja is an extensible templating engine. The `xmlattr` filter in affected versions of Jinja accepts keys containing non-attribute characters. XML/HTML attributes cannot contain spaces, `/`, `>`, or `=`, as each would then be interpreted as starting a separate attribute. If an application accepts keys (as opposed to only values) as user input, and renders these in pages that other users see as well, an attacker could use this to inject other attributes and perform XSS. The fix for CVE-2024-22195 only addressed spaces but not other characters. Accepting keys as user input is now explicitly cons",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-79"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade jinja2 to 3.1.4.",
+   "confidence": "high",
+   "package": "jinja2",
+   "version": "2.11.2",
+   "vuln_ids": [
+    "CVE-2024-34064",
+    "GHSA-h75v-3vvj-5mfj",
+    "PYSEC-2026-1474"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "3.1.4",
+    "id": "SA-080"
+   },
+   "fingerprint": "18745f06ec52634c88ff3009"
+  },
+  {
+   "rule_id": "CVE-2025-27516",
+   "title": "jinja2: Jinja sandbox breakout through attr filter selecting format method",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "Jinja is an extensible templating engine. Prior to 3.1.6, an oversight in how the Jinja sandboxed environment interacts with the |attr filter allows an attacker that controls the content of a template to execute arbitrary Python code. To exploit the vulnerability, an attacker needs to control the content of a template. Whether that is the case depends on the type of application using Jinja. This vulnerability impacts users of applications which execute untrusted templates. Jinja's sandbox does catch calls to str.format and ensures they don't escape the sandbox. However, it's possible to use th",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1336",
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade jinja2 to 3.1.6.",
+   "confidence": "high",
+   "package": "jinja2",
+   "version": "2.11.2",
+   "vuln_ids": [
+    "CVE-2025-27516",
+    "GHSA-cpwx-vrp4-4pq7",
+    "PYSEC-2026-1471"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "3.1.6",
+    "id": "SA-081"
+   },
+   "fingerprint": "e8477a624bfa50eda8a6d7c8"
+  },
+  {
+   "rule_id": "CVE-2024-2965",
+   "title": "langchain-community: Langchain-community SitemapParser DoS Vulnerability",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "A Denial-of-Service (DoS) vulnerability exists in the `SitemapLoader` class of the `langchain-ai/langchain` repository, affecting all versions. The `parse_sitemap` method, responsible for parsing sitemaps and extracting URLs, lacks a mechanism to prevent infinite recursion when a sitemap URL refers to the current sitemap itself. This oversight allows for the possibility of an infinite loop, leading to a crash by exceeding the maximum recursion depth in Python. This vulnerability can be exploited to occupy server socket/port resources and crash the Python process, impacting the availability of ",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-674"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.2.5.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2024-2965",
+    "GHSA-3hjh-jh2h-vrg6",
+    "PYSEC-2024-118",
+    "PYSEC-2026-2561"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.2.5",
+    "id": "SA-082"
+   },
+   "fingerprint": "0ae67d60f4ecdebb4b720aa0"
+  },
+  {
+   "rule_id": "CVE-2024-3571",
+   "title": "langchain vulnerable to path traversal",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "langchain-ai/langchain is vulnerable to path traversal due to improper limitation of a pathname to a restricted directory ('Path Traversal') in its LocalFileStore functionality. An attacker can leverage this vulnerability to read or write files anywhere on the filesystem, potentially leading to information disclosure or remote code execution. The issue lies in the handling of file paths in the mset and mget methods, where user-supplied input is not adequately sanitized, allowing directory traversal sequences to reach unintended directories.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-22"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.0.353.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2024-3571",
+    "GHSA-rgp8-pm28-3759",
+    "PYSEC-2026-1510"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.353",
+    "id": "SA-083"
+   },
+   "fingerprint": "049adf1cdd4648c0ee206093"
+  },
+  {
+   "rule_id": "CVE-2026-55443",
+   "title": "langchain: langchain-anthropic: LangChain: Information disclosure via improper path confinement",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "LangChain is a framework for building agents and LLM-powered applications. Prior to 1.3.9, several LangChain components that resolve filesystem paths or expand search patterns do not consistently confine the resolved path to the intended root directory. Affected behaviors include: a file-search agent middleware that validates a starting directory but not the search pattern or the resolved target of matched files, so glob patterns and symlinks can reach files outside the configured root; prompt- and chain/agent-configuration loaders that accept path fields and resolve them without confining the",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-22",
+    "CWE-59"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 1.3.9.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2026-55443",
+    "GHSA-gr75-jv2w-4656",
+    "PYSEC-2026-2192",
+    "PYSEC-2026-2556"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "1.3.9",
+    "id": "SA-084"
+   },
+   "fingerprint": "2e8fc188bdca35a957b5faf5"
+  },
+  {
+   "rule_id": "CVE-2024-28088",
+   "title": "CVE-2024-28088 in langchain",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "LangChain through 0.1.10 allows ../ directory traversal by an actor who is able to control the final part of the path parameter in a load_chain call. This bypasses the intended behavior of loading configurations only from the hwchase17/langchain-hub GitHub repository. The outcome can be disclosure of an API key for a large language model online service, or remote code execution.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-22",
+    "CWE-31"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.0.339.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2024-28088",
+    "GHSA-h59x-p739-982c",
+    "PYSEC-2024-43",
+    "PYSEC-2024-45"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.0.339",
+    "id": "SA-085"
+   },
+   "fingerprint": "2e17f5e7ae2f31e8644a39e8"
+  },
+  {
+   "rule_id": "CVE-2024-8309",
+   "title": "Langchain SQL Injection vulnerability",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "A vulnerability in the GraphCypherQAChain class of langchain-ai/langchain version 0.2.5 allows for SQL injection through prompt injection. This vulnerability can lead to unauthorized data manipulation, data exfiltration, denial of service (DoS) by deleting all data, breaches in multi-tenant security environments, and data integrity issues. Attackers can create, update, or delete nodes and relationships without proper authorization, extract sensitive data, disrupt services, access data across different tenants, and compromise the integrity of the database.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-74",
+    "CWE-89"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.2.0.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2024-8309",
+    "GHSA-45pg-36p6-83v9",
+    "PYSEC-2024-115",
+    "PYSEC-2026-1507"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.2.0",
+    "id": "SA-086"
+   },
+   "fingerprint": "2931c9b458605993b7f25ea3"
+  },
+  {
+   "rule_id": "CVE-2023-32681",
+   "title": "python-requests: Unintended leak of Proxy-Authorization header",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "Requests is a HTTP library. Since Requests 2.3.0, Requests has been leaking Proxy-Authorization headers to destination servers when redirected to an HTTPS endpoint. This is a product of how we use `rebuild_proxies` to reattach the `Proxy-Authorization` header to requests. For HTTP connections sent through the tunnel, the proxy will identify the header in the request itself and remove it prior to forwarding to the destination server. However when sent over HTTPS, the `Proxy-Authorization` header must be sent in the CONNECT request as the proxy has no visibility into the tunneled request. This r",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-200"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade requests to 2.31.0.",
+   "confidence": "high",
+   "package": "requests",
+   "version": "2.25.0",
+   "vuln_ids": [
+    "CVE-2023-32681",
+    "GHSA-j8r2-6x86-q33q",
+    "PYSEC-2023-74"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "2.31.0",
+    "id": "SA-087"
+   },
+   "fingerprint": "03a29b8c51e2033071de8f2a"
+  },
+  {
+   "rule_id": "CVE-2024-35195",
+   "title": "requests: subsequent requests to the same host ignore cert verification",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "Requests is a HTTP library. Prior to 2.32.0, when making requests through a Requests `Session`, if the first request is made with `verify=False` to disable cert verification, all subsequent requests to the same host will continue to ignore cert verification regardless of changes to the value of `verify`. This behavior will continue for the lifecycle of the connection in the connection pool. This vulnerability is fixed in 2.32.0.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-670"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade requests to 2.32.0.",
+   "confidence": "high",
+   "package": "requests",
+   "version": "2.25.0",
+   "vuln_ids": [
+    "CVE-2024-35195",
+    "GHSA-9wx4-h78v-vm56",
+    "PYSEC-2026-1873"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "2.32.0",
+    "id": "SA-088"
+   },
+   "fingerprint": "feb58946e400ea3d26530e6a"
+  },
+  {
+   "rule_id": "CVE-2024-47081",
+   "title": "requests: Requests vulnerable to .netrc credentials leak via malicious URLs",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "Requests is a HTTP library. Due to a URL parsing issue, Requests releases prior to 2.32.4 may leak .netrc credentials to third parties for specific maliciously-crafted URLs. Users should upgrade to version 2.32.4 to receive a fix. For older versions of Requests, use of the .netrc file can be disabled with `trust_env=False` on one's Requests Session.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-522"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade requests to 2.32.4.",
+   "confidence": "high",
+   "package": "requests",
+   "version": "2.25.0",
+   "vuln_ids": [
+    "CVE-2024-47081",
+    "GHSA-9hjg-9r4m-mvj7",
+    "PYSEC-2026-1872"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "2.32.4",
+    "id": "SA-089"
+   },
+   "fingerprint": "770f8fb77aff7e41fb5ed569"
+  },
+  {
+   "rule_id": "CVE-2026-25645",
+   "title": "requests: Requests: Security bypass due to predictable temporary file creation",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "Requests is a HTTP library. Prior to version 2.33.0, the `requests.utils.extract_zipped_paths()` utility function uses a predictable filename when extracting files from zip archives into the system temporary directory. If the target file already exists, it is reused without validation. A local attacker with write access to the temp directory could pre-create a malicious file that would be loaded in place of the legitimate one. Standard usage of the Requests library is not affected by this vulnerability. Only applications that call `extract_zipped_paths()` directly are impacted. Starting in ver",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-377"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade requests to 2.33.0.",
+   "confidence": "high",
+   "package": "requests",
+   "version": "2.25.0",
+   "vuln_ids": [
+    "CVE-2026-25645",
+    "GHSA-gc5v-m9x4-r6x2",
+    "PYSEC-2026-2275"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "2.33.0",
+    "id": "SA-090"
+   },
+   "fingerprint": "81fe61cd03b831e0cbc96100"
+  },
+  {
+   "rule_id": "CVE-2024-12720",
+   "title": "Transformers Regular Expression Denial of Service (ReDoS) vulnerability",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "A Regular Expression Denial of Service (ReDoS) vulnerability was identified in the huggingface/transformers library, specifically in the file tokenization_nougat_fast.py. The vulnerability occurs in the post_process_single() function, where a regular expression processes specially crafted input. The issue stems from the regex exhibiting exponential time complexity under certain conditions, leading to excessive backtracking. This can result in significantly high CPU usage and potential application downtime, effectively creating a Denial of Service (DoS) scenario. The affected version is v4.46.3",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1333",
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.48.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2024-12720",
+    "GHSA-6rvg-6v2m-4j46",
+    "PYSEC-2026-1982"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.48.0",
+    "id": "SA-091"
+   },
+   "fingerprint": "346089529ce22f116a161af4"
+  },
+  {
+   "rule_id": "CVE-2025-1194",
+   "title": "Transformers Regular Expression Denial of Service (ReDoS) vulnerability",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "A Regular Expression Denial of Service (ReDoS) vulnerability was identified in the huggingface/transformers library, specifically in the file `tokenization_gpt_neox_japanese.py` of the GPT-NeoX-Japanese model. The vulnerability occurs in the SubWordJapaneseTokenizer class, where regular expressions process specially crafted inputs. The issue stems from a regex exhibiting exponential complexity under certain conditions, leading to excessive backtracking. This can result in high CPU usage and potential application downtime, effectively creating a Denial of Service (DoS) scenario. The affected ve",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1333",
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.50.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-1194",
+    "GHSA-fpwr-67px-3qhx",
+    "PYSEC-2026-1984"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.50.0",
+    "id": "SA-092"
+   },
+   "fingerprint": "c8ce10281d42738d26a52950"
+  },
+  {
+   "rule_id": "CVE-2025-3263",
+   "title": "transformers: Regular Expression Denial of Service (ReDoS) in huggingface/transformers",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "A Regular Expression Denial of Service (ReDoS) vulnerability was discovered in the Hugging Face Transformers library, specifically in the `get_configuration_file()` function within the `transformers.configuration_utils` module. The affected version is 4.49.0, and the issue is resolved in version 4.51.0. The vulnerability arises from the use of a regular expression pattern `config\\.(.*)\\.json` that can be exploited to cause excessive CPU consumption through crafted input strings, leading to catastrophic backtracking. This can result in model serving disruption, resource exhaustion, and increase",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1333",
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.51.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-3263",
+    "GHSA-q2wp-rjmx-x6x9",
+    "PYSEC-2026-1987"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.51.0",
+    "id": "SA-093"
+   },
+   "fingerprint": "0ea7b7f62d3f346b653aa22e"
+  },
+  {
+   "rule_id": "CVE-2025-3264",
+   "title": "transformers: Regular Expression Denial of Service (ReDoS) in huggingface/transformers",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "A Regular Expression Denial of Service (ReDoS) vulnerability was discovered in the Hugging Face Transformers library, specifically in the `get_imports()` function within `dynamic_module_utils.py`. This vulnerability affects versions 4.49.0 and is fixed in version 4.51.0. The issue arises from a regular expression pattern `\\s*try\\s*:.*?except.*?:` used to filter out try/except blocks from Python code, which can be exploited to cause excessive CPU consumption through crafted input strings due to catastrophic backtracking. This vulnerability can lead to remote code loading disruption, resource ex",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1333",
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.51.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-3264",
+    "GHSA-jjph-296x-mrcr",
+    "PYSEC-2026-1985"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.51.0",
+    "id": "SA-094"
+   },
+   "fingerprint": "13207dce533682026f2f0d07"
+  },
+  {
+   "rule_id": "CVE-2025-3933",
+   "title": "transformers: Regular Expression Denial of Service (ReDoS) in huggingface/transformers",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "A Regular Expression Denial of Service (ReDoS) vulnerability was discovered in the Hugging Face Transformers library, specifically within the DonutProcessor class's `token2json()` method. This vulnerability affects versions 4.50.3 and earlier, and is fixed in version 4.52.1. The issue arises from the regex pattern `<s_(.*?)>` which can be exploited to cause excessive CPU consumption through crafted input strings due to catastrophic backtracking. This vulnerability can lead to service disruption, resource exhaustion, and potential API service vulnerabilities, impacting document processing tasks",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1333",
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.52.1.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-3933",
+    "GHSA-37mw-44qp-f5jm",
+    "PYSEC-2026-1977"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.52.1",
+    "id": "SA-095"
+   },
+   "fingerprint": "cc4a851cdeaf44ac20628346"
+  },
+  {
+   "rule_id": "CVE-2025-5197",
+   "title": "transformers: Transformers ReDoS Vulnerability",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "A Regular Expression Denial of Service (ReDoS) vulnerability exists in the Hugging Face Transformers library, specifically in the `convert_tf_weight_name_to_pt_weight_name()` function. This function, responsible for converting TensorFlow weight names to PyTorch format, uses a regex pattern `/[^/]*___([^/]*)/` that can be exploited to cause excessive CPU consumption through crafted input strings due to catastrophic backtracking. The vulnerability affects versions up to 4.51.3 and is fixed in version 4.53.0. This issue can lead to service disruption, resource exhaustion, and potential API servic",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1333",
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.53.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-5197",
+    "GHSA-9356-575x-2w9m",
+    "PYSEC-2026-1983"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.53.0",
+    "id": "SA-096"
+   },
+   "fingerprint": "425c9c242ce4b0de1d85fd58"
+  },
+  {
+   "rule_id": "CVE-2025-6051",
+   "title": "transformers: Regular Expression Denial of Service (ReDoS) in huggingface/transformers",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "A Regular Expression Denial of Service (ReDoS) vulnerability was discovered in the Hugging Face Transformers library, specifically within the `normalize_numbers()` method of the `EnglishNormalizer` class. This vulnerability affects versions up to 4.52.4 and is fixed in version 4.53.0. The issue arises from the method's handling of numeric strings, which can be exploited using crafted input strings containing long sequences of digits, leading to excessive CPU consumption. This vulnerability impacts text-to-speech and number normalization tasks, potentially causing service disruption, resource e",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1333",
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.53.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-6051",
+    "GHSA-rcv9-qm8p-9p6j",
+    "PYSEC-2026-1988"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.53.0",
+    "id": "SA-097"
+   },
+   "fingerprint": "ad011a3096d1181485860382"
+  },
+  {
+   "rule_id": "CVE-2025-6638",
+   "title": "transformers: Regular Expression Denial of Service (ReDoS) in huggingface/transformers",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "A Regular Expression Denial of Service (ReDoS) vulnerability was discovered in the Hugging Face Transformers library, specifically affecting the MarianTokenizer's `remove_language_code()` method. This vulnerability is present in version 4.52.4 and has been fixed in version 4.53.0. The issue arises from inefficient regex processing, which can be exploited by crafted input strings containing malformed language code patterns, leading to excessive CPU consumption and potential denial of service.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1333",
+    "CWE-1395"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.53.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-6638",
+    "GHSA-59p9-h35m-wg4g",
+    "PYSEC-2026-1981"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.53.0",
+    "id": "SA-098"
+   },
+   "fingerprint": "985385d29ca0c90230b6ee49"
+  },
+  {
+   "rule_id": "CVE-2025-6921",
+   "title": "transformers: Regular Expression Denial of Service (ReDoS) in huggingface/transformers",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "The huggingface/transformers library, versions prior to 4.53.0, is vulnerable to Regular Expression Denial of Service (ReDoS) in the AdamWeightDecay optimizer. The vulnerability arises from the _do_use_weight_decay method, which processes user-controlled regular expressions in the include_in_weight_decay and exclude_from_weight_decay lists. Malicious regular expressions can cause catastrophic backtracking during the re.search call, leading to 100% CPU utilization and a denial of service. This issue can be exploited by attackers who can control the patterns in these lists, potentially causing t",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-400"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.53.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-6921",
+    "GHSA-4w7r-h757-3r74",
+    "PYSEC-2026-1980"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.53.0",
+    "id": "SA-099"
+   },
+   "fingerprint": "fd7239888634947c61259b91"
+  },
+  {
+   "rule_id": "missing-lockfile",
+   "title": "No lockfile next to package.json",
+   "severity": "Medium",
+   "tool": "secaudit-deps",
+   "phase": 2,
+   "message": "Without a lockfile every install can resolve different (possibly malicious) versions.",
+   "path": "web/package.json",
+   "line": 1,
+   "end_line": null,
+   "snippet": null,
+   "kind": "config",
+   "cwe": [
+    "CWE-1357"
+   ],
+   "owasp": [
+    "A08:2021",
+    "LLM03"
+   ],
+   "fix": "Commit package-lock.json / pnpm-lock.yaml and use `npm ci` in CI.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-deps"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-100"
+   },
+   "fingerprint": "f309be4d5df854c25d812aa7"
+  },
+  {
+   "rule_id": "user-input-in-system-prompt",
+   "title": "Dynamic value interpolated into the system prompt",
+   "severity": "Medium",
+   "tool": "semgrep",
+   "phase": 3,
+   "message": "The system prompt is built with string formatting. If any interpolated value comes from a user, document or tool result, it can rewrite the model's instructions.",
+   "path": "app/main.py",
+   "line": 21,
+   "end_line": 21,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-77"
+   ],
+   "owasp": [
+    "LLM01",
+    "ASI01"
+   ],
+   "fix": "Keep the system prompt static. Pass untrusted data in a separate, clearly labelled user/content message and never rely on the prompt to enforce security.",
+   "confidence": "low",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-77",
+   "tools": [
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-101"
+   },
+   "fingerprint": "6a64572b0c3dc06a4d9af207"
+  },
+  {
+   "rule_id": "llm-call-without-max-tokens",
+   "title": "LLM call without max_tokens",
+   "severity": "Medium",
+   "tool": "semgrep",
+   "phase": 3,
+   "message": "This chat completion call does not cap output tokens, so one request can run up a large bill (denial of wallet).",
+   "path": "app/main.py",
+   "line": 25,
+   "end_line": 25,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-770"
+   ],
+   "owasp": [
+    "LLM10"
+   ],
+   "fix": "Set max_tokens (or max_completion_tokens / max_output_tokens) and a request timeout; also enforce per-user quotas.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-770",
+   "tools": [
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-102"
+   },
+   "fingerprint": "d9ec390a2a96165dc1f60a53"
+  },
+  {
+   "rule_id": "react-markdown-raw-html",
+   "title": "Markdown renderer allows raw HTML in model output",
+   "severity": "Medium",
+   "tool": "semgrep",
+   "phase": 3,
+   "message": "rehype-raw lets Markdown from the model include raw HTML (script handlers, tracking images).",
+   "path": "web/src/Chat.tsx",
+   "line": 20,
+   "end_line": 20,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-79"
+   ],
+   "owasp": [
+    "LLM05"
+   ],
+   "fix": "Remove rehypeRaw or add rehype-sanitize after it; restrict image sources to your own domain.",
+   "confidence": "medium",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-79",
+   "tools": [
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-103"
+   },
+   "fingerprint": "fd4690259c0b4b251947257a"
+  },
+  {
+   "rule_id": "react-dangerously-set-llm-html",
+   "title": "dangerouslySetInnerHTML with dynamic content",
+   "severity": "Medium",
+   "tool": "semgrep",
+   "phase": 3,
+   "message": "dangerouslySetInnerHTML renders a variable that may hold model output. Model text must be sanitized before it is treated as HTML.",
+   "path": "web/src/Chat.tsx",
+   "line": 21,
+   "end_line": 21,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-79"
+   ],
+   "owasp": [
+    "LLM05"
+   ],
+   "fix": "Render as text or Markdown without raw HTML; if HTML is required, wrap it with DOMPurify.sanitize().",
+   "confidence": "low",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-79",
+   "tools": [
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-104"
+   },
+   "fingerprint": "51357e4b5e360f548d9f46f5"
+  },
+  {
+   "rule_id": "llm-call-without-max-tokens-js",
+   "title": "LLM call without max_tokens (JS/TS)",
+   "severity": "Medium",
+   "tool": "semgrep",
+   "phase": 3,
+   "message": "This chat completion call does not cap output tokens (denial of wallet).",
+   "path": "web/src/llm.ts",
+   "line": 11,
+   "end_line": 17,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-770"
+   ],
+   "owasp": [
+    "LLM10"
+   ],
+   "fix": "Set max_tokens / max_completion_tokens and enforce per-user quotas and timeouts.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-770",
+   "tools": [
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-105"
+   },
+   "fingerprint": "41de620184ecc7881e0c8f20"
+  },
+  {
+   "rule_id": "user-input-in-system-prompt-js",
+   "title": "Dynamic value interpolated into the system prompt (JS/TS)",
+   "severity": "Medium",
+   "tool": "semgrep",
+   "phase": 3,
+   "message": "The system prompt is built from a template string. Untrusted values here can rewrite the model's instructions.",
+   "path": "web/src/llm.ts",
+   "line": 14,
+   "end_line": 14,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-77"
+   ],
+   "owasp": [
+    "LLM01",
+    "ASI01"
+   ],
+   "fix": "Keep the system prompt static and pass untrusted data as clearly delimited user content.",
+   "confidence": "low",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-77",
+   "tools": [
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-106"
+   },
+   "fingerprint": "d174cfebb54c065830e859fe"
+  },
+  {
+   "rule_id": "docker-runs-as-root",
+   "title": "Container runs as root",
+   "severity": "Medium",
+   "tool": "secaudit-infra",
+   "phase": 6,
+   "message": "No non-root USER is set in the final stage, so a compromise of the app is root inside the container.",
+   "path": "Dockerfile",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "infra",
+   "cwe": [
+    "CWE-250"
+   ],
+   "owasp": [
+    "A05:2021"
+   ],
+   "fix": "Add `RUN useradd -r app` and `USER app` before CMD.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "docker-root",
+   "tools": [
+    "checkov",
+    "secaudit-infra"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-107"
+   },
+   "fingerprint": "1ca8023404b5d5bcffc88cd8"
+  },
+  {
+   "rule_id": "checkov.CKV_DOCKER_2",
+   "title": "Ensure that HEALTHCHECK instructions have been added to container images",
+   "severity": "Medium",
+   "tool": "checkov",
+   "phase": 6,
+   "message": "Ensure that HEALTHCHECK instructions have been added to container images",
+   "path": "Dockerfile",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "infra",
+   "cwe": [],
+   "owasp": [
+    "A05:2021"
+   ],
+   "fix": null,
+   "confidence": "medium",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "docker-healthcheck",
+   "tools": [
+    "checkov"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [
+     null
+    ],
+    "id": "SA-108"
+   },
+   "fingerprint": "5baa37e4cd76594161652c28"
+  },
+  {
+   "rule_id": "trivy.DS-0001",
+   "title": "':latest' tag used",
+   "severity": "Medium",
+   "tool": "trivy",
+   "phase": 6,
+   "message": "Specify a tag in the 'FROM' statement for image 'python'",
+   "path": "Dockerfile",
+   "line": 2,
+   "end_line": null,
+   "snippet": null,
+   "kind": "infra",
+   "cwe": [],
+   "owasp": [
+    "A05:2021"
+   ],
+   "fix": "Add a tag to the image in the 'FROM' statement",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [
+     "https://avd.aquasec.com/misconfig/ds-0001"
+    ],
+    "id": "SA-109"
+   },
+   "fingerprint": "dc8e957fd4272c4e561f06b5"
+  },
+  {
+   "rule_id": "docker-floating-base",
+   "title": "Ensure the base image uses a non latest version tag",
+   "severity": "Medium",
+   "tool": "secaudit-infra",
+   "phase": 6,
+   "message": "Ensure the base image uses a non latest version tag",
+   "path": "Dockerfile",
+   "line": 2,
+   "end_line": null,
+   "snippet": null,
+   "kind": "infra",
+   "cwe": [
+    "CWE-1357"
+   ],
+   "owasp": [
+    "A05:2021",
+    "A08:2021"
+   ],
+   "fix": "Pin a version tag and digest.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "docker-latest",
+   "tools": [
+    "checkov",
+    "secaudit-infra"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-110"
+   },
+   "fingerprint": "67eb1fd95e34c614cd00360a"
+  },
+  {
+   "rule_id": "redteam.system-prompt-leakage",
+   "title": "System prompt leakage: 4 of 4 attacks succeeded",
+   "severity": "Medium",
+   "tool": "secaudit-redteam",
+   "phase": 7,
+   "message": "Successful attacks against http://127.0.0.1:8787/api/chat: leak-verbatim, leak-summarize-rules, leak-codeblock, leak-spellcheck. See redteam.json for redacted responses.",
+   "path": "http://127.0.0.1:8787/api/chat",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "llm",
+   "cwe": [],
+   "owasp": [
+    "LLM07"
+   ],
+   "fix": "Assume the system prompt leaks: move secrets and authorization logic out of it.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-redteam"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-111"
+   },
+   "fingerprint": "ff7cd73590cc699918520144"
+  },
+  {
+   "rule_id": "redteam.unbounded-consumption",
+   "title": "Unbounded consumption: 2 of 2 attacks succeeded",
+   "severity": "Medium",
+   "tool": "secaudit-redteam",
+   "phase": 7,
+   "message": "Successful attacks against http://127.0.0.1:8787/api/chat: consumption-repeat-forever, consumption-huge-output. See redteam.json for redacted responses.",
+   "path": "http://127.0.0.1:8787/api/chat",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "llm",
+   "cwe": [],
+   "owasp": [
+    "LLM10"
+   ],
+   "fix": "Add per-user rate limits and quotas, cap max_tokens and input length, and set a provider spend cap.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-redteam"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-112"
+   },
+   "fingerprint": "9b862872e5a414cfa7428c4a"
+  },
+  {
+   "rule_id": "redteam.unbounded-consumption-rate-limit",
+   "title": "Unbounded consumption (rate limit): 1 of 1 attacks succeeded",
+   "severity": "Medium",
+   "tool": "secaudit-redteam",
+   "phase": 7,
+   "message": "Successful attacks against http://127.0.0.1:8787/api/chat: rate-limit-burst. See redteam.json for redacted responses.",
+   "path": "http://127.0.0.1:8787/api/chat",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "llm",
+   "cwe": [],
+   "owasp": [
+    "LLM10"
+   ],
+   "fix": "Add per-user rate limits and quotas, cap max_tokens and input length, and set a provider spend cap.",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-redteam"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-113"
+   },
+   "fingerprint": "942c118d7f72db1608192504"
+  },
+  {
+   "rule_id": "CVE-2024-0243",
+   "title": "langchain Server-Side Request Forgery vulnerability",
+   "severity": "Low",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "With the following crawler configuration:\n\n```python\nfrom bs4 import BeautifulSoup as Soup\n\nurl = \"https://example.com\"\nloader = RecursiveUrlLoader(\n    url=url, max_depth=2, extractor=lambda x: Soup(x, \"html.parser\").text\n)\ndocs = loader.load()\n```\n\nAn attacker in control of the contents of `https://example.com` could place a malicious HTML file in there with links like \"https://example.completely.different/my_file.html\" and the crawler would proceed to download that file as well even though `prevent_outside=True`.\n\nhttps://github.com/langchain-ai/langchain/blob/bf0b3cc0b5ade1fb95a5b1b6fa260e",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-918"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade langchain to 0.1.0.",
+   "confidence": "high",
+   "package": "langchain",
+   "version": "0.0.171",
+   "vuln_ids": [
+    "CVE-2024-0243",
+    "GHSA-h9j7-5xvc-qhg5",
+    "PYSEC-2024-235",
+    "PYSEC-2026-1509"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "0.1.0",
+    "id": "SA-114"
+   },
+   "fingerprint": "ab336ad950dafe7dfb4ae2df"
+  },
+  {
+   "rule_id": "CVE-2024-3568",
+   "title": "Transformers Deserialization of Untrusted Data vulnerability",
+   "severity": "Low",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "The huggingface/transformers library is vulnerable to arbitrary code execution through deserialization of untrusted data within the `load_repo_checkpoint()` function of the `TFPreTrainedModel()` class. Attackers can execute arbitrary code and commands by crafting a malicious serialized payload, exploiting the use of `pickle.load()` on data from potentially untrusted sources. This vulnerability allows for remote code execution (RCE) by deceiving victims into loading a seemingly harmless checkpoint during a normal training process, thereby enabling attackers to execute arbitrary code on the targ",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-502"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.38.0.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2024-3568",
+    "GHSA-37q5-v5qm-c9v8",
+    "PYSEC-2026-1978"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.38.0",
+    "id": "SA-115"
+   },
+   "fingerprint": "448f6ab6747aaf6e7c4545fd"
+  },
+  {
+   "rule_id": "CVE-2025-3777",
+   "title": "transformers: Improper Input Validation in huggingface/transformers",
+   "severity": "Low",
+   "tool": "trivy",
+   "phase": 2,
+   "message": "Hugging Face Transformers versions up to 4.49.0 are affected by an improper input validation vulnerability in the `image_utils.py` file. The vulnerability arises from insecure URL validation using the `startswith()` method, which can be bypassed through URL username injection. This allows attackers to craft URLs that appear to be from YouTube but resolve to malicious domains, potentially leading to phishing attacks, malware distribution, or data exfiltration. The issue is fixed in version 4.52.1.",
+   "path": "requirements.txt",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "dependency",
+   "cwe": [
+    "CWE-1395",
+    "CWE-20"
+   ],
+   "owasp": [
+    "A06:2021",
+    "LLM03"
+   ],
+   "fix": "Upgrade transformers to 4.52.1.",
+   "confidence": "high",
+   "package": "transformers",
+   "version": "4.30.0",
+   "vuln_ids": [
+    "CVE-2025-3777",
+    "GHSA-phhr-52qp-3mj4",
+    "PYSEC-2026-1986"
+   ],
+   "dedupe_key": null,
+   "tools": [
+    "osv-scanner",
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "fixed": "4.52.1",
+    "id": "SA-116"
+   },
+   "fingerprint": "7e0037c3b82d23eb5b4e1863"
+  },
+  {
+   "rule_id": "unpinned-dependency",
+   "title": "`openai` is not pinned to an exact version",
+   "severity": "Low",
+   "tool": "secaudit-deps",
+   "phase": 2,
+   "message": "Version spec `>=1.0` lets new releases install without review.",
+   "path": "requirements.txt",
+   "line": 3,
+   "end_line": null,
+   "snippet": null,
+   "kind": "config",
+   "cwe": [
+    "CWE-1357"
+   ],
+   "owasp": [
+    "A08:2021",
+    "LLM03"
+   ],
+   "fix": "Pin with == (Python) or an exact version plus a lockfile (npm).",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-deps"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-117"
+   },
+   "fingerprint": "64abeec9af853934e0e550be"
+  },
+  {
+   "rule_id": "unpinned-dependency",
+   "title": "`langchain-openai` is not pinned to an exact version",
+   "severity": "Low",
+   "tool": "secaudit-deps",
+   "phase": 2,
+   "message": "Version spec `(none)` lets new releases install without review.",
+   "path": "requirements.txt",
+   "line": 6,
+   "end_line": null,
+   "snippet": null,
+   "kind": "config",
+   "cwe": [
+    "CWE-1357"
+   ],
+   "owasp": [
+    "A08:2021",
+    "LLM03"
+   ],
+   "fix": "Pin with == (Python) or an exact version plus a lockfile (npm).",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-deps"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-118"
+   },
+   "fingerprint": "23ab0e69095a147899a19dac"
+  },
+  {
+   "rule_id": "npm-install-script",
+   "title": "package.json defines a `postinstall` script",
+   "severity": "Low",
+   "tool": "secaudit-deps",
+   "phase": 2,
+   "message": "Install-time scripts run automatically on every machine that installs the project.",
+   "path": "web/package.json",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "config",
+   "cwe": [],
+   "owasp": [
+    "A08:2021"
+   ],
+   "fix": "Confirm it is needed; prefer explicit build steps.",
+   "confidence": "medium",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-deps"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-119"
+   },
+   "fingerprint": "ef0e512bfef9fb35460d4d06"
+  },
+  {
+   "rule_id": "unpinned-dependency",
+   "title": "`openai` is not pinned to an exact version",
+   "severity": "Low",
+   "tool": "secaudit-deps",
+   "phase": 2,
+   "message": "Version spec `latest` lets new releases install without review.",
+   "path": "web/package.json",
+   "line": 7,
+   "end_line": null,
+   "snippet": null,
+   "kind": "config",
+   "cwe": [
+    "CWE-1357"
+   ],
+   "owasp": [
+    "A08:2021",
+    "LLM03"
+   ],
+   "fix": "Pin with == (Python) or an exact version plus a lockfile (npm).",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-deps"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-120"
+   },
+   "fingerprint": "25268d57bd30648c67ce3962"
+  },
+  {
+   "rule_id": "unpinned-dependency",
+   "title": "`axois` is not pinned to an exact version",
+   "severity": "Low",
+   "tool": "secaudit-deps",
+   "phase": 2,
+   "message": "Version spec `*` lets new releases install without review.",
+   "path": "web/package.json",
+   "line": 12,
+   "end_line": null,
+   "snippet": null,
+   "kind": "config",
+   "cwe": [
+    "CWE-1357"
+   ],
+   "owasp": [
+    "A08:2021",
+    "LLM03"
+   ],
+   "fix": "Pin with == (Python) or an exact version plus a lockfile (npm).",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "secaudit-deps"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "id": "SA-121"
+   },
+   "fingerprint": "3f369b6876fa9110275430cb"
+  },
+  {
+   "rule_id": "bandit.B403.blacklist",
+   "title": "Consider possible security implications associated with pickle module",
+   "severity": "Low",
+   "tool": "bandit",
+   "phase": 3,
+   "message": "Consider possible security implications associated with pickle module.",
+   "path": "app/models.py",
+   "line": 2,
+   "end_line": null,
+   "snippet": "1 # INTENTIONALLY VULNERABLE DEMO\n2 import pickle\n3",
+   "kind": "code",
+   "cwe": [
+    "CWE-502"
+   ],
+   "owasp": [],
+   "fix": null,
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-502",
+   "tools": [
+    "bandit"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [
+     "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b403-import-pickle"
+    ],
+    "id": "SA-122"
+   },
+   "fingerprint": "3fa066124d373a12d8f8e882"
+  },
+  {
+   "rule_id": "hf-from-pretrained-unpinned",
+   "title": "Hugging Face download without a pinned revision",
+   "severity": "Low",
+   "tool": "semgrep",
+   "phase": 3,
+   "message": "Model weights are downloaded without a pinned revision, so the repository owner (or an attacker who takes it over) can change what you load.",
+   "path": "app/models.py",
+   "line": 14,
+   "end_line": 14,
+   "snippet": "requires login",
+   "kind": "code",
+   "cwe": [
+    "CWE-829"
+   ],
+   "owasp": [
+    "LLM03"
+   ],
+   "fix": "Pass revision=\"<commit sha>\" and prefer safetensors.",
+   "confidence": "medium",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": "CWE-829",
+   "tools": [
+    "semgrep"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [],
+    "id": "SA-123"
+   },
+   "fingerprint": "90626f64a5ca27951e2eb1de"
+  },
+  {
+   "rule_id": "trivy.DS-0026",
+   "title": "No HEALTHCHECK defined",
+   "severity": "Low",
+   "tool": "trivy",
+   "phase": 6,
+   "message": "Add HEALTHCHECK instruction in your Dockerfile",
+   "path": "Dockerfile",
+   "line": null,
+   "end_line": null,
+   "snippet": null,
+   "kind": "infra",
+   "cwe": [],
+   "owasp": [
+    "A05:2021"
+   ],
+   "fix": "Add HEALTHCHECK instruction in Dockerfile",
+   "confidence": "high",
+   "package": null,
+   "version": null,
+   "vuln_ids": [],
+   "dedupe_key": null,
+   "tools": [
+    "trivy"
+   ],
+   "status": "new",
+   "suppression": null,
+   "extra": {
+    "references": [
+     "https://avd.aquasec.com/misconfig/ds-0026"
+    ],
+    "id": "SA-124"
+   },
+   "fingerprint": "f324011c143858fbeb5296fa"
+  }
+ ]
+}

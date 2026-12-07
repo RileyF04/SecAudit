@@ -1,0 +1,4 @@
+cos
+system
+(S'echo SECAUDIT demo: unpickling ran a shell command'
+tR.

@@ -1,0 +1,422 @@
+# SecAudit custom Semgrep rules for LLM-powered code.
+# Core idea: an LLM response is untrusted input. Anything a prompt-injected model says can reach these sinks.
+# Metadata keys used by SecAudit: title, owasp-llm, owasp-agentic, cwe, secaudit-severity, fix.
+
+rules:
+  # ---------------------------------------------------------------- Python: model output -> dangerous sinks
+  - id: llm-output-to-code-exec
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Model output reaches eval/exec. A prompt-injected response becomes arbitrary code execution on the server.
+    metadata:
+      title: LLM output executed as code
+      cwe: ["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code"]
+      owasp-llm: [LLM05]
+      owasp-agentic: [ASI05]
+      secaudit-severity: critical
+      confidence: high
+      fix: Never eval model output. Ask for structured JSON, validate it with a schema (pydantic), and map it to an allowlist of operations.
+    mode: taint
+    pattern-sources: &py-llm-sources
+      - pattern: $C.chat.completions.create(...)
+      - pattern: $C.completions.create(...)
+      - pattern: $C.responses.create(...)
+      - pattern: $C.messages.create(...)
+      - pattern: $C.generate_content(...)
+      - pattern: $C.models.generate_content(...)
+      - pattern: litellm.completion(...)
+      - pattern: ollama.chat(...)
+      - pattern: ollama.generate(...)
+      - pattern: $LLM.invoke(...)
+      - pattern: $LLM.ainvoke(...)
+      - patterns:
+          - pattern-either:
+              - pattern: $CHAIN.run(...)
+              - pattern: $CHAIN.predict(...)
+          - metavariable-regex:
+              metavariable: $CHAIN
+              regex: (?i).*(chain|agent|llm|crew|executor).*
+    pattern-sinks:
+      - pattern: eval(...)
+      - pattern: exec(...)
+      - pattern: compile(...)
+
+  - id: llm-output-to-shell
+    languages: [python]
+    severity: ERROR
+    message: Model output reaches a shell or process call. A prompt-injected response becomes command execution.
+    metadata:
+      title: LLM output passed to a shell command
+      cwe: ["CWE-78: OS Command Injection"]
+      owasp-llm: [LLM05, LLM06]
+      owasp-agentic: [ASI05]
+      secaudit-severity: critical
+      confidence: high
+      fix: Do not run model-chosen commands. Offer narrow tools with validated arguments, run them in a sandbox with no network, and require user confirmation.
+    mode: taint
+    pattern-sources: *py-llm-sources
+    pattern-sinks:
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+      - pattern: subprocess.$F(...)
+
+  - id: llm-output-to-sql
+    languages: [python]
+    severity: ERROR
+    message: Model output is used to build or run SQL. Injected instructions can read or destroy other users' data.
+    metadata:
+      title: LLM output used in a SQL query
+      cwe: ["CWE-89: SQL Injection"]
+      owasp-llm: [LLM05, LLM06]
+      secaudit-severity: high
+      confidence: medium
+      fix: Never execute model-written SQL. Have the model pick from parameterized queries, run them with the end user's credentials, read-only where possible.
+    mode: taint
+    pattern-sources: *py-llm-sources
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $CUR.execute($Q, ...)
+              - pattern: $CUR.executemany($Q, ...)
+              - pattern: $CUR.executescript($Q)
+              - pattern: $DB.query($Q, ...)
+              - pattern: text($Q)
+          - focus-metavariable: $Q
+
+  - id: llm-output-to-url-fetch
+    languages: [python]
+    severity: WARNING
+    message: Model output chooses a URL that the server fetches (SSRF / data exfiltration channel).
+    metadata:
+      title: LLM-controlled URL fetched by the server
+      cwe: ["CWE-918: Server-Side Request Forgery"]
+      owasp-llm: [LLM05, LLM06]
+      owasp-agentic: [ASI02]
+      secaudit-severity: high
+      confidence: medium
+      fix: Allowlist destination hosts, block private IP ranges and metadata endpoints, and never append private data to model-chosen URLs.
+    mode: taint
+    pattern-sources: *py-llm-sources
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: requests.$M($URL, ...)
+              - pattern: httpx.$M($URL, ...)
+              - pattern: urllib.request.urlopen($URL, ...)
+              - pattern: $SESSION.get($URL, ...)
+              - pattern: $SESSION.post($URL, ...)
+          - focus-metavariable: $URL
+
+  - id: llm-output-to-file-path
+    languages: [python]
+    severity: WARNING
+    message: Model output is used as a file path. Injected output can read or overwrite arbitrary files.
+    metadata:
+      title: LLM output used as a file path
+      cwe: ["CWE-22: Path Traversal"]
+      owasp-llm: [LLM05]
+      secaudit-severity: high
+      confidence: medium
+      fix: Resolve the path, confirm it stays inside an allowed base directory, and restrict to known file names.
+    mode: taint
+    pattern-sources: *py-llm-sources
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: open($P, ...)
+              - pattern: os.remove($P)
+              - pattern: shutil.rmtree($P, ...)
+              - pattern: pathlib.Path($P)
+          - focus-metavariable: $P
+
+  - id: llm-output-to-html
+    languages: [python]
+    severity: WARNING
+    message: Model output is marked safe for HTML rendering. A prompt-injected response becomes stored XSS (and can load exfiltration images).
+    metadata:
+      title: LLM output rendered as unescaped HTML
+      cwe: ["CWE-79: Cross-site Scripting"]
+      owasp-llm: [LLM05]
+      secaudit-severity: high
+      confidence: medium
+      fix: Escape model output, or sanitize with an allowlist (bleach / nh3) and block images and links to non-allowlisted domains.
+    mode: taint
+    pattern-sources: *py-llm-sources
+    pattern-sinks:
+      - pattern: markupsafe.Markup(...)
+      - pattern: Markup(...)
+      - pattern: mark_safe(...)
+      - pattern: render_template_string(...)
+
+  # ---------------------------------------------------------------- Python: configuration of LLM calls
+  - id: llm-call-without-max-tokens
+    languages: [python]
+    severity: WARNING
+    message: This chat completion call does not cap output tokens, so one request can run up a large bill (denial of wallet).
+    metadata:
+      title: LLM call without max_tokens
+      cwe: ["CWE-770: Allocation of Resources Without Limits"]
+      owasp-llm: [LLM10]
+      secaudit-severity: medium
+      confidence: high
+      fix: Set max_tokens (or max_completion_tokens / max_output_tokens) and a request timeout; also enforce per-user quotas.
+    patterns:
+      - pattern-either:
+          - pattern: $C.chat.completions.create(...)
+          - pattern: $C.responses.create(...)
+      - pattern-not: $C.chat.completions.create(..., max_tokens=$M, ...)
+      - pattern-not: $C.chat.completions.create(..., max_completion_tokens=$M, ...)
+      - pattern-not: $C.chat.completions.create(..., **$KW)
+      - pattern-not: $C.responses.create(..., max_output_tokens=$M, ...)
+      - pattern-not: $C.responses.create(..., **$KW)
+
+  - id: user-input-in-system-prompt
+    languages: [python]
+    severity: WARNING
+    message: >-
+      The system prompt is built with string formatting. If any interpolated value comes from a user, document or
+      tool result, it can rewrite the model's instructions.
+    metadata:
+      title: Dynamic value interpolated into the system prompt
+      cwe: ["CWE-77: Improper Neutralization of Special Elements used in a Command"]
+      owasp-llm: [LLM01]
+      owasp-agentic: [ASI01]
+      secaudit-severity: medium
+      confidence: low
+      fix: Keep the system prompt static. Pass untrusted data in a separate, clearly labelled user/content message and never rely on the prompt to enforce security.
+    pattern-either:
+      - pattern: '{"role": "system", "content": f"..."}'
+      - pattern: '{"role": "system", "content": "..." + $X}'
+      - pattern: '{"role": "system", "content": $X + "..."}'
+      - pattern: '{"role": "system", "content": "...".format(...)}'
+      - pattern: '$C.messages.create(..., system=f"...", ...)'
+      - pattern: '$C.messages.create(..., system="..." + $X, ...)'
+      - pattern: SystemMessage(content=f"...")
+      - pattern: SystemMessage(f"...")
+
+  - id: hf-trust-remote-code
+    languages: [python]
+    severity: ERROR
+    message: trust_remote_code=True runs Python shipped inside the model repository on this machine.
+    metadata:
+      title: Hugging Face model loaded with trust_remote_code=True
+      cwe: ["CWE-94: Code Injection"]
+      owasp-llm: [LLM03, LLM04]
+      secaudit-severity: high
+      confidence: high
+      fix: Remove trust_remote_code, or pin revision= to a reviewed commit hash and run inside a sandbox.
+    pattern: $F(..., trust_remote_code=True, ...)
+
+  - id: hf-from-pretrained-unpinned
+    languages: [python]
+    severity: INFO
+    message: Model weights are downloaded without a pinned revision, so the repository owner (or an attacker who takes it over) can change what you load.
+    metadata:
+      title: Hugging Face download without a pinned revision
+      cwe: ["CWE-829: Inclusion of Functionality from Untrusted Control Sphere"]
+      owasp-llm: [LLM03]
+      secaudit-severity: low
+      confidence: medium
+      fix: Pass revision="<commit sha>" and prefer safetensors.
+    patterns:
+      - pattern: $M.from_pretrained($NAME, ...)
+      - pattern-not: $M.from_pretrained($NAME, ..., revision=$R, ...)
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: ^["'][\w.\-]+/[\w.\-]+["']$
+
+  - id: unsafe-model-deserialization
+    languages: [python]
+    severity: ERROR
+    message: Loading pickle data executes code embedded in the file. Model files from the internet or users must never be unpickled.
+    metadata:
+      title: Unsafe deserialization of model or data file
+      cwe: ["CWE-502: Deserialization of Untrusted Data"]
+      owasp-llm: [LLM03, LLM04]
+      secaudit-severity: high
+      confidence: medium
+      fix: Use safetensors, or torch.load(path, weights_only=True). Scan any pickle with picklescan/modelscan in a sandbox before loading.
+    pattern-either:
+      - pattern: pickle.load(...)
+      - pattern: pickle.loads(...)
+      - pattern: joblib.load(...)
+      - pattern: dill.load(...)
+      - patterns:
+          - pattern: torch.load(...)
+          - pattern-not: torch.load(..., weights_only=True, ...)
+
+  - id: langchain-dangerous-tool
+    languages: [python]
+    severity: ERROR
+    message: This gives the model a general-purpose code, shell or request tool. One injected instruction turns the agent into remote code execution or SSRF.
+    metadata:
+      title: Agent given a dangerous general-purpose tool
+      cwe: ["CWE-94: Code Injection"]
+      owasp-llm: [LLM06]
+      owasp-agentic: [ASI02, ASI05]
+      secaudit-severity: high
+      confidence: high
+      fix: Replace with narrow, purpose-built tools; if code execution is required, run it in an isolated sandbox with no network and no secrets.
+    pattern-either:
+      - pattern: PythonREPLTool(...)
+      - pattern: PythonAstREPLTool(...)
+      - pattern: ShellTool(...)
+      - pattern: $F(..., allow_dangerous_code=True, ...)
+      - pattern: $F(..., allow_dangerous_requests=True, ...)
+      - pattern: load_tools([..., "terminal", ...], ...)
+      - pattern: load_tools([..., "python_repl", ...], ...)
+
+  # ---------------------------------------------------------------- JavaScript / TypeScript
+  - id: llm-output-to-code-exec-js
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Model output reaches eval/Function/child_process. A prompt-injected response becomes code or command execution.
+    metadata:
+      title: LLM output executed as code (JS/TS)
+      cwe: ["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code"]
+      owasp-llm: [LLM05]
+      owasp-agentic: [ASI05]
+      secaudit-severity: critical
+      confidence: high
+      fix: Never execute model output. Validate structured output with zod and dispatch to an allowlist of functions.
+    mode: taint
+    pattern-sources: &js-llm-sources
+      - pattern: $C.chat.completions.create(...)
+      - pattern: $C.responses.create(...)
+      - pattern: $C.messages.create(...)
+      - pattern: $C.generateContent(...)
+      - pattern: $C.models.generateContent(...)
+      - pattern: generateText(...)
+      - pattern: generateObject(...)
+      - pattern: $LLM.invoke(...)
+    pattern-sinks:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+      - pattern: Function(...)
+      - pattern: $CP.exec(...)
+      - pattern: $CP.execSync(...)
+      - pattern: exec(...)
+      - pattern: execSync(...)
+      - pattern: vm.runInNewContext(...)
+      - pattern: vm.runInThisContext(...)
+
+  - id: llm-output-to-html-js
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Model output is inserted as raw HTML. Injected output becomes XSS and can load images that exfiltrate chat data.
+    metadata:
+      title: LLM output rendered as raw HTML (JS/TS)
+      cwe: ["CWE-79: Cross-site Scripting"]
+      owasp-llm: [LLM05]
+      secaudit-severity: high
+      confidence: medium
+      fix: Render model output as text, or sanitize with DOMPurify and block images/links to non-allowlisted domains.
+    mode: taint
+    pattern-sources: *js-llm-sources
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $EL.innerHTML = $X
+              - pattern: $EL.outerHTML = $X
+              - pattern: $EL.insertAdjacentHTML($POS, $X)
+              - pattern: document.write($X)
+          - focus-metavariable: $X
+
+  - id: react-dangerously-set-llm-html
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: dangerouslySetInnerHTML renders a variable that may hold model output. Model text must be sanitized before it is treated as HTML.
+    metadata:
+      title: dangerouslySetInnerHTML with dynamic content
+      cwe: ["CWE-79: Cross-site Scripting"]
+      owasp-llm: [LLM05]
+      secaudit-severity: medium
+      confidence: low
+      fix: Render as text or Markdown without raw HTML; if HTML is required, wrap it with DOMPurify.sanitize().
+    patterns:
+      - pattern: '<$TAG dangerouslySetInnerHTML={{__html: $X}} />'
+      - pattern-not: '<$TAG dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(...)}} />'
+      - pattern-not: '<$TAG dangerouslySetInnerHTML={{__html: sanitize(...)}} />'
+      - pattern-not: '<$TAG dangerouslySetInnerHTML={{__html: "..."}} />'
+
+  - id: react-markdown-raw-html
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: rehype-raw lets Markdown from the model include raw HTML (script handlers, tracking images).
+    metadata:
+      title: Markdown renderer allows raw HTML in model output
+      cwe: ["CWE-79: Cross-site Scripting"]
+      owasp-llm: [LLM05]
+      secaudit-severity: medium
+      confidence: medium
+      fix: Remove rehypeRaw or add rehype-sanitize after it; restrict image sources to your own domain.
+    pattern-either:
+      - pattern: '<ReactMarkdown rehypePlugins={[..., rehypeRaw, ...]} ... />'
+      - pattern: '<Markdown rehypePlugins={[..., rehypeRaw, ...]} ... />'
+
+  - id: llm-sdk-in-browser
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: dangerouslyAllowBrowser puts your provider API key in the browser, where any visitor can copy it and bill you.
+    metadata:
+      title: LLM SDK configured to run in the browser with a secret key
+      cwe: ["CWE-522: Insufficiently Protected Credentials"]
+      owasp-llm: [LLM02, LLM10]
+      secaudit-severity: critical
+      confidence: high
+      fix: Call the model from a server route that checks the user's session and applies rate limits; keep the key server-side.
+    pattern: 'new $SDK({..., dangerouslyAllowBrowser: true, ...})'
+
+  - id: client-exposed-llm-key-js
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: A provider secret is read from a client-exposed environment variable, so the bundler inlines it into public JavaScript.
+    metadata:
+      title: LLM/provider secret read from a public env var
+      cwe: ["CWE-200: Exposure of Sensitive Information"]
+      owasp-llm: [LLM02, LLM10]
+      secaudit-severity: high
+      secaudit-phase: 1
+      confidence: high
+      fix: Drop the NEXT_PUBLIC_/VITE_/EXPO_PUBLIC_ prefix and only read the variable in server code.
+    patterns:
+      - pattern-either:
+          - pattern: process.env.$VAR
+          - pattern: import.meta.env.$VAR
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: ^(NEXT_PUBLIC_|VITE_|EXPO_PUBLIC_|REACT_APP_|NUXT_PUBLIC_)\w*(OPENAI|ANTHROPIC|GEMINI|GROQ|MISTRAL|OPENROUTER|COHERE|REPLICATE|SERVICE_ROLE|SECRET)\w*$
+
+  - id: llm-call-without-max-tokens-js
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: This chat completion call does not cap output tokens (denial of wallet).
+    metadata:
+      title: LLM call without max_tokens (JS/TS)
+      cwe: ["CWE-770: Allocation of Resources Without Limits"]
+      owasp-llm: [LLM10]
+      secaudit-severity: medium
+      confidence: high
+      fix: Set max_tokens / max_completion_tokens and enforce per-user quotas and timeouts.
+    patterns:
+      - pattern: '$C.chat.completions.create({...})'
+      - pattern-not: '$C.chat.completions.create({..., max_tokens: $M, ...})'
+      - pattern-not: '$C.chat.completions.create({..., max_completion_tokens: $M, ...})'
+
+  - id: user-input-in-system-prompt-js
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: The system prompt is built from a template string. Untrusted values here can rewrite the model's instructions.
+    metadata:
+      title: Dynamic value interpolated into the system prompt (JS/TS)
+      cwe: ["CWE-77: Improper Neutralization of Special Elements used in a Command"]
+      owasp-llm: [LLM01]
+      owasp-agentic: [ASI01]
+      secaudit-severity: medium
+      confidence: low
+      fix: Keep the system prompt static and pass untrusted data as clearly delimited user content.
+    pattern-either:
+      - pattern: '{role: "system", content: `...${$X}...`}'
+      - pattern: '{role: "system", content: "..." + $X}'
+      - pattern: '{role: "system", content: $X + "..."}'

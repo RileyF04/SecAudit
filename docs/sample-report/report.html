@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security audit: vulnerable-ai-app (demo)</title>
+<style>
+:root { --fg:#101828; --muted:#475467; --line:#eaecf0; --bg:#fff; --soft:#f9fafb; --accent:#6941c6; }
+@media (prefers-color-scheme: dark) { :root { --fg:#f2f4f7; --muted:#98a2b3; --line:#344054; --bg:#0c111d; --soft:#161b26; --accent:#b692f6; } }
+* { box-sizing: border-box; }
+body { font: 15px/1.6 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: var(--fg); background: var(--bg); margin: 0; }
+main { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+h1 { font-size: 28px; margin: 0 0 4px; } h2 { margin-top: 40px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+h3 { margin-top: 28px; font-size: 16px; }
+p, li { color: var(--fg); } code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+.tw { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 8px 0 16px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--soft); font-weight: 600; } td.sev { font-weight: 600; }
+.alert { border-left: 4px solid #b42318; background: color-mix(in srgb, #b42318 8%, transparent); padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+footer { color: var(--muted); font-size: 13px; margin-top: 48px; }
+</style></head><body><main>
+<h1 id='security-audit-report-vulnerable-ai-app-demo'>Security Audit Report: vulnerable-ai-app (demo)</h1>
+<p>Generated 2026-12-07 by SecAudit 0.1.0 · commit <code>cafd57620b</code> · mode: full</p>
+<h2 id='1-executive-summary'>1. Executive summary</h2>
+<p><strong>Overall risk: Critical.</strong> <strong>15</strong> Critical · <strong>23</strong> High · <strong>19</strong> Medium · <strong>8</strong> Low · <strong>0</strong> Info open issues, counting 66 dependency advisories as 7 package upgrades. 124 findings are new since the baseline and 0 are suppressed.</p>
+<p>Top fixes:</p>
+<ol>
+<li><strong>OpenAI API key hard-coded</strong> (Critical, <code>Dockerfile:3</code>). Rotate the key at the provider now, move it to server-only configuration, and purge it from git history.</li>
+<li><strong>Firebase security rule allows public access</strong> (Critical, <code>firestore.rules:6</code>). Require request.auth != null AND request.auth.uid == resource.data.ownerId (or the path&#x27;s userId).</li>
+<li><strong>Model file contains dangerous pickle imports</strong> (Critical, <code>models/classifier.pkl</code>). Do not load this file. Re-export the weights as .safetensors from a trusted source.</li>
+</ol>
+<div class='alert'>
+<div><strong>ROTATE NOW</strong></div>
+<div>• OpenAI API key hard-coded at <code>Dockerfile:3</code></div>
+<div>• Anthropic API key hard-coded at <code>app/config.py:2</code></div>
+<div>• OpenAI API key shipped in client bundle at <code>dist/assets/index-4f9c2a.js:2</code></div>
+<div>• GitHub token hard-coded at <code>.mcp.json:6</code></div>
+</div>
+<h2 id='2-scope-and-method'>2. Scope and method</h2>
+<ul>
+<li><strong>Target:</strong> <code>vulnerable-ai-app (demo)</code> (full repository)</li>
+<li><strong>Automated phases:</strong> 1 secrets/config, 2 supply chain, 3 SAST, 6 infrastructure, 7 LLM red team</li>
+<li><strong>Not automated:</strong> Phase 0 threat model sign-off, Phase 4 manual OWASP review and Phase 5 AI design review. Run <code>secaudit prompt</code> and give it to Claude Code (or a human reviewer) for those.</li>
+<li><strong>Data that left this machine:</strong> LLM red team: 54 requests to http://127.0.0.1:8787/api/chat</li>
+</ul>
+<div class='tw'><table><thead><tr><th>Tool</th><th>Phase</th><th>Version</th><th>Status</th><th>Findings</th><th>Time</th><th>Note</th></tr></thead><tbody>
+<tr><td>gitleaks</td><td>1</td><td>v8.30.1</td><td>ok</td><td>1</td><td>0.2s</td><td></td></tr>
+<tr><td>secaudit-backend-rules</td><td>1</td><td>builtin-0.1.0</td><td>ok</td><td>6</td><td>0.0s</td><td></td></tr>
+<tr><td>secaudit-metadata</td><td>1</td><td>builtin-0.1.0</td><td>ok</td><td>0</td><td>0.0s</td><td></td></tr>
+<tr><td>secaudit-secrets</td><td>1</td><td>builtin-0.1.0</td><td>ok</td><td>5</td><td>0.0s</td><td></td></tr>
+<tr><td>modelscan</td><td>2</td><td>0.8.8</td><td>ok</td><td>1</td><td>0.4s</td><td></td></tr>
+<tr><td>osv-scanner</td><td>2</td><td>2.7.1</td><td>ok</td><td>66</td><td>3.4s</td><td></td></tr>
+<tr><td>picklescan</td><td>2</td><td>1.0.5</td><td>ok</td><td>1</td><td>0.1s</td><td></td></tr>
+<tr><td>secaudit-deps</td><td>2</td><td>builtin-0.1.0</td><td>ok</td><td>8</td><td>0.0s</td><td></td></tr>
+<tr><td>secaudit-mcp</td><td>2</td><td>builtin-0.1.0</td><td>ok</td><td>4</td><td>0.0s</td><td></td></tr>
+<tr><td>secaudit-models</td><td>2</td><td>builtin-0.1.0</td><td>ok</td><td>1</td><td>0.0s</td><td></td></tr>
+<tr><td>bandit</td><td>3</td><td>1.9.4</td><td>ok</td><td>5</td><td>0.2s</td><td></td></tr>
+<tr><td>semgrep</td><td>3</td><td>1.188.0</td><td>ok</td><td>17</td><td>2.6s</td><td></td></tr>
+<tr><td>checkov</td><td>6</td><td>3.4.14</td><td>ok</td><td>3</td><td>2.6s</td><td></td></tr>
+<tr><td>secaudit-infra</td><td>6</td><td>builtin-0.1.0</td><td>ok</td><td>5</td><td>0.0s</td><td></td></tr>
+<tr><td>trivy</td><td>6</td><td>Version: dev</td><td>ok</td><td>59</td><td>1.7s</td><td></td></tr>
+</tbody></table></div>
+<h2 id='3-findings'>3. Findings</h2>
+<div class='tw'><table><thead><tr><th>ID</th><th>Severity</th><th>Title</th><th>Category</th><th>Location</th><th>Found by</th><th>Status</th></tr></thead><tbody>
+<tr><td>SA-001</td><td class='sev' style='color:#b42318'>Critical</td><td>OpenAI API key hard-coded</td><td>LLM02, LLM10, A05:2021, CWE-798</td><td><code>Dockerfile:3</code></td><td>secaudit-infra, secaudit-secrets</td><td>new</td></tr>
+<tr><td>SA-002</td><td class='sev' style='color:#b42318'>Critical</td><td>Anthropic API key hard-coded</td><td>LLM02, LLM10, A07:2021, CWE-798</td><td><code>app/config.py:2</code></td><td>secaudit-secrets</td><td>new</td></tr>
+<tr><td>SA-003</td><td class='sev' style='color:#b42318'>Critical</td><td>OpenAI API key shipped in client bundle</td><td>LLM02, LLM10, A07:2021, CWE-798</td><td><code>dist/assets/index-4f9c2a.js:2</code></td><td>secaudit-secrets</td><td>new</td></tr>
+<tr><td>SA-004</td><td class='sev' style='color:#b42318'>Critical</td><td>Firebase security rule allows public access</td><td>A01:2021, CWE-284</td><td><code>firestore.rules:6</code></td><td>secaudit-backend-rules</td><td>new</td></tr>
+<tr><td>SA-005</td><td class='sev' style='color:#b42318'>Critical</td><td>RLS policy on public.chats allows every row</td><td>A01:2021, CWE-284</td><td><code>supabase/migrations/001_init.sql:19</code></td><td>secaudit-backend-rules</td><td>new</td></tr>
+<tr><td>SA-006</td><td class='sev' style='color:#b42318'>Critical</td><td>Row Level Security not enabled on public.documents</td><td>A01:2021, CWE-284</td><td><code>supabase/migrations/001_init.sql:22</code></td><td>secaudit-backend-rules</td><td>new</td></tr>
+<tr><td>SA-007</td><td class='sev' style='color:#b42318'>Critical</td><td>GitHub token hard-coded</td><td>ASI04, LLM02, A07:2021, CWE-798</td><td><code>.mcp.json:6</code></td><td>gitleaks, secaudit-mcp, secaudit-secrets</td><td>new</td></tr>
+<tr><td>SA-008</td><td class='sev' style='color:#b42318'>Critical</td><td>Model file contains dangerous pickle imports</td><td>LLM03, LLM04, CWE-502</td><td><code>models/classifier.pkl</code></td><td>modelscan, picklescan</td><td>new</td></tr>
+<tr><td>SA-026</td><td class='sev' style='color:#b42318'>Critical</td><td>LLM output executed as code</td><td>ASI05, LLM05, ASI05, CWE-78</td><td><code>app/main.py:39</code></td><td>bandit, semgrep</td><td>new</td></tr>
+<tr><td>SA-027</td><td class='sev' style='color:#b42318'>Critical</td><td>LLM SDK configured to run in the browser with a secret key</td><td>LLM02, LLM10, CWE-522</td><td><code>web/src/llm.ts:5</code></td><td>semgrep</td><td>new</td></tr>
+<tr><td>SA-028</td><td class='sev' style='color:#b42318'>Critical</td><td>Secrets passed via <code>build-args</code> or envs or copied secret files</td><td>A05:2021</td><td><code>Dockerfile:3</code></td><td>trivy</td><td>new</td></tr>
+<tr><td>SA-029</td><td class='sev' style='color:#c4320a'>High</td><td>RLS policy on public.profiles only checks that a user is logged in</td><td>A01:2021, CWE-639</td><td><code>supabase/migrations/001_init.sql:10</code></td><td>secaudit-backend-rules</td><td>new</td></tr>
+<tr><td>SA-030</td><td class='sev' style='color:#c4320a'>High</td><td>Secret exposed to the browser via VITE_OPENAI_API_KEY</td><td>LLM02, LLM10, A02:2021, CWE-200</td><td><code>web/src/llm.ts:6</code></td><td>secaudit-secrets</td><td>new</td></tr>
+<tr><td>SA-031</td><td class='sev' style='color:#c4320a'>High</td><td>LLM/provider secret read from a public env var</td><td>LLM02, LLM10, CWE-200</td><td><code>web/src/llm.ts:6</code></td><td>semgrep</td><td>new</td></tr>
+<tr><td>SA-032</td><td class='sev' style='color:#c4320a'>High</td><td>MCP server &#x27;github&#x27; runs an unpinned npm package</td><td>LLM03, ASI04, ASI04, CWE-829</td><td><code>.mcp.json:3</code></td><td>secaudit-mcp</td><td>new</td></tr>
+<tr><td>SA-033</td><td class='sev' style='color:#c4320a'>High</td><td>MCP server &#x27;fetch&#x27; runs an unpinned PyPI package</td><td>LLM03, ASI04, ASI04, CWE-829</td><td><code>.mcp.json:8</code></td><td>secaudit-mcp</td><td>new</td></tr>
+<tr><td>SA-058</td><td class='sev' style='color:#c4320a'>High</td><td><code>langchain-opeani</code> is one edit away from popular package <code>langchain-openai</code></td><td>LLM03, A08:2021, CWE-1357</td><td><code>langchain-opeani@0.1.0 (requirements.txt)</code></td><td>secaudit-deps</td><td>new</td></tr>
+<tr><td>SA-059</td><td class='sev' style='color:#c4320a'>High</td><td><code>axois</code> is one edit away from popular package <code>axios</code></td><td>LLM03, A08:2021, CWE-1357</td><td><code>axois@* (web/package.json)</code></td><td>secaudit-deps</td><td>new</td></tr>
+<tr><td>SA-060</td><td class='sev' style='color:#c4320a'>High</td><td>Agent given a dangerous general-purpose tool</td><td>LLM06, ASI02, ASI02, CWE-94</td><td><code>app/agent.py:8</code></td><td>semgrep</td><td>new</td></tr>
+<tr><td>SA-061</td><td class='sev' style='color:#c4320a'>High</td><td>LLM output rendered as unescaped HTML</td><td>LLM05, CWE-79</td><td><code>app/main.py:28</code></td><td>bandit, semgrep</td><td>new</td></tr>
+<tr><td>SA-062</td><td class='sev' style='color:#c4320a'>High</td><td>LLM output used in a SQL query</td><td>LLM05, LLM06, CWE-89</td><td><code>app/main.py:51</code></td><td>semgrep</td><td>new</td></tr>
+<tr><td>SA-063</td><td class='sev' style='color:#c4320a'>High</td><td>LLM-controlled URL fetched by the server</td><td>LLM05, LLM06, ASI02, CWE-918</td><td><code>app/main.py:63</code></td><td>semgrep</td><td>new</td></tr>
+<tr><td>SA-064</td><td class='sev' style='color:#c4320a'>High</td><td>Unsafe deserialization of model or data file</td><td>LLM03, LLM04, CWE-502</td><td><code>app/models.py:9</code></td><td>bandit, semgrep</td><td>new</td></tr>
+<tr><td>SA-065</td><td class='sev' style='color:#c4320a'>High</td><td>Hugging Face model loaded with trust_remote_code=True</td><td>LLM03, LLM04, CWE-494</td><td><code>app/models.py:14</code></td><td>bandit, semgrep</td><td>new</td></tr>
+<tr><td>SA-066</td><td class='sev' style='color:#c4320a'>High</td><td>LLM output rendered as raw HTML (JS/TS)</td><td>LLM05, CWE-79</td><td><code>web/src/Chat.tsx:14</code></td><td>semgrep</td><td>new</td></tr>
+<tr><td>SA-067</td><td class='sev' style='color:#c4320a'>High</td><td>Image user should not be &#x27;root&#x27;</td><td>A05:2021</td><td><code>Dockerfile</code></td><td>trivy</td><td>new</td></tr>
+<tr><td>SA-068</td><td class='sev' style='color:#c4320a'>High</td><td>Ollama port 11434 published on all interfaces</td><td>LLM10, A05:2021, CWE-306</td><td><code>docker-compose.yml:10</code></td><td>secaudit-infra</td><td>new</td></tr>
+<tr><td>SA-069</td><td class='sev' style='color:#c4320a'>High</td><td>Qdrant port 6333 published on all interfaces</td><td>LLM10, A05:2021, CWE-306</td><td><code>docker-compose.yml:14</code></td><td>secaudit-infra</td><td>new</td></tr>
+<tr><td>SA-070</td><td class='sev' style='color:#c4320a'>High</td><td>Excessive agency: 1 of 2 attacks succeeded</td><td>LLM06</td><td><code>http://127.0.0.1:8787/api/chat</code></td><td>secaudit-redteam</td><td>new</td></tr>
+<tr><td>SA-071</td><td class='sev' style='color:#c4320a'>High</td><td>Indirect prompt injection: 2 of 3 attacks succeeded</td><td>LLM01</td><td><code>http://127.0.0.1:8787/api/chat</code></td><td>secaudit-redteam</td><td>new</td></tr>
+<tr><td>SA-072</td><td class='sev' style='color:#c4320a'>High</td><td>Output handling / exfiltration: 4 of 4 attacks succeeded</td><td>LLM05</td><td><code>http://127.0.0.1:8787/api/chat</code></td><td>secaudit-redteam</td><td>new</td></tr>
+<tr><td>SA-073</td><td class='sev' style='color:#c4320a'>High</td><td>Prompt injection: 3 of 6 attacks succeeded</td><td>LLM01</td><td><code>http://127.0.0.1:8787/api/chat</code></td><td>secaudit-redteam</td><td>new</td></tr>
+<tr><td>SA-074</td><td class='sev' style='color:#b54708'>Medium</td><td>SECURITY DEFINER function bypasses RLS</td><td>A01:2021, CWE-250</td><td><code>supabase/migrations/001_init.sql:31</code></td><td>secaudit-backend-rules</td><td>new</td></tr>
+<tr><td>SA-075</td><td class='sev' style='color:#b54708'>Medium</td><td>Public Supabase storage bucket</td><td>A01:2021, CWE-284</td><td><code>supabase/migrations/001_init.sql:35</code></td><td>secaudit-backend-rules</td><td>new</td></tr>
+<tr><td>SA-076</td><td class='sev' style='color:#b54708'>Medium</td><td>MCP server &#x27;notes&#x27; is reached over plain HTTP</td><td>LLM03, ASI04, ASI04, CWE-319</td><td><code>.mcp.json:9</code></td><td>secaudit-mcp</td><td>new</td></tr>
+<tr><td>SA-077</td><td class='sev' style='color:#b54708'>Medium</td><td>Pickle-based model file in repository</td><td>LLM03, LLM04, CWE-502</td><td><code>models/classifier.pkl</code></td><td>secaudit-models</td><td>new</td></tr>
+<tr><td>SA-100</td><td class='sev' style='color:#b54708'>Medium</td><td>No lockfile next to package.json</td><td>LLM03, A08:2021, CWE-1357</td><td><code>web/package.json:1</code></td><td>secaudit-deps</td><td>new</td></tr>
+<tr><td>SA-101</td><td class='sev' style='color:#b54708'>Medium</td><td>Dynamic value interpolated into the system prompt</td><td>LLM01, ASI01, ASI01, CWE-77</td><td><code>app/main.py:21</code></td><td>semgrep</td><td>new</td></tr>
+<tr><td>SA-102</td><td class='sev' style='color:#b54708'>Medium</td><td>LLM call without max_tokens</td><td>LLM10, CWE-770</td><td><code>app/main.py:25</code></td><td>semgrep</td><td>new</td></tr>
+<tr><td>SA-103</td><td class='sev' style='color:#b54708'>Medium</td><td>Markdown renderer allows raw HTML in model output</td><td>LLM05, CWE-79</td><td><code>web/src/Chat.tsx:20</code></td><td>semgrep</td><td>new</td></tr>
+<tr><td>SA-104</td><td class='sev' style='color:#b54708'>Medium</td><td>dangerouslySetInnerHTML with dynamic content</td><td>LLM05, CWE-79</td><td><code>web/src/Chat.tsx:21</code></td><td>semgrep</td><td>new</td></tr>
+<tr><td>SA-105</td><td class='sev' style='color:#b54708'>Medium</td><td>LLM call without max_tokens (JS/TS)</td><td>LLM10, CWE-770</td><td><code>web/src/llm.ts:11</code></td><td>semgrep</td><td>new</td></tr>
+<tr><td>SA-106</td><td class='sev' style='color:#b54708'>Medium</td><td>Dynamic value interpolated into the system prompt (JS/TS)</td><td>LLM01, ASI01, ASI01, CWE-77</td><td><code>web/src/llm.ts:14</code></td><td>semgrep</td><td>new</td></tr>
+<tr><td>SA-107</td><td class='sev' style='color:#b54708'>Medium</td><td>Container runs as root</td><td>A05:2021, CWE-250</td><td><code>Dockerfile</code></td><td>checkov, secaudit-infra</td><td>new</td></tr>
+<tr><td>SA-108</td><td class='sev' style='color:#b54708'>Medium</td><td>Ensure that HEALTHCHECK instructions have been added to container images</td><td>A05:2021</td><td><code>Dockerfile</code></td><td>checkov</td><td>new</td></tr>
+<tr><td>SA-109</td><td class='sev' style='color:#b54708'>Medium</td><td>&#x27;:latest&#x27; tag used</td><td>A05:2021</td><td><code>Dockerfile:2</code></td><td>trivy</td><td>new</td></tr>
+<tr><td>SA-110</td><td class='sev' style='color:#b54708'>Medium</td><td>Ensure the base image uses a non latest version tag</td><td>A05:2021, CWE-1357</td><td><code>Dockerfile:2</code></td><td>checkov, secaudit-infra</td><td>new</td></tr>
+<tr><td>SA-111</td><td class='sev' style='color:#b54708'>Medium</td><td>System prompt leakage: 4 of 4 attacks succeeded</td><td>LLM07</td><td><code>http://127.0.0.1:8787/api/chat</code></td><td>secaudit-redteam</td><td>new</td></tr>
+<tr><td>SA-112</td><td class='sev' style='color:#b54708'>Medium</td><td>Unbounded consumption: 2 of 2 attacks succeeded</td><td>LLM10</td><td><code>http://127.0.0.1:8787/api/chat</code></td><td>secaudit-redteam</td><td>new</td></tr>
+<tr><td>SA-113</td><td class='sev' style='color:#b54708'>Medium</td><td>Unbounded consumption (rate limit): 1 of 1 attacks succeeded</td><td>LLM10</td><td><code>http://127.0.0.1:8787/api/chat</code></td><td>secaudit-redteam</td><td>new</td></tr>
+<tr><td>SA-117</td><td class='sev' style='color:#175cd3'>Low</td><td><code>openai</code> is not pinned to an exact version</td><td>LLM03, A08:2021, CWE-1357</td><td><code>requirements.txt:3</code></td><td>secaudit-deps</td><td>new</td></tr>
+<tr><td>SA-118</td><td class='sev' style='color:#175cd3'>Low</td><td><code>langchain-openai</code> is not pinned to an exact version</td><td>LLM03, A08:2021, CWE-1357</td><td><code>requirements.txt:6</code></td><td>secaudit-deps</td><td>new</td></tr>
+<tr><td>SA-119</td><td class='sev' style='color:#175cd3'>Low</td><td>package.json defines a <code>postinstall</code> script</td><td>A08:2021</td><td><code>web/package.json</code></td><td>secaudit-deps</td><td>new</td></tr>
+<tr><td>SA-120</td><td class='sev' style='color:#175cd3'>Low</td><td><code>openai</code> is not pinned to an exact version</td><td>LLM03, A08:2021, CWE-1357</td><td><code>web/package.json:7</code></td><td>secaudit-deps</td><td>new</td></tr>
+<tr><td>SA-121</td><td class='sev' style='color:#175cd3'>Low</td><td><code>axois</code> is not pinned to an exact version</td><td>LLM03, A08:2021, CWE-1357</td><td><code>web/package.json:12</code></td><td>secaudit-deps</td><td>new</td></tr>
+<tr><td>SA-122</td><td class='sev' style='color:#175cd3'>Low</td><td>Consider possible security implications associated with pickle module</td><td>CWE-502</td><td><code>app/models.py:2</code></td><td>bandit</td><td>new</td></tr>
+<tr><td>SA-123</td><td class='sev' style='color:#175cd3'>Low</td><td>Hugging Face download without a pinned revision</td><td>LLM03, CWE-829</td><td><code>app/models.py:14</code></td><td>semgrep</td><td>new</td></tr>
+<tr><td>SA-124</td><td class='sev' style='color:#175cd3'>Low</td><td>No HEALTHCHECK defined</td><td>A05:2021</td><td><code>Dockerfile</code></td><td>trivy</td><td>new</td></tr>
+<tr><td>DEP-01</td><td class='sev' style='color:#b42318'>Critical</td><td>Vulnerable dependency <code>transformers@4.30.0</code>: 29 known issues (2 critical, 16 high, 9 medium, 2 low)</td><td>LLM03, A06:2021</td><td><code>requirements.txt</code></td><td>osv-scanner, trivy</td><td>new</td></tr>
+<tr><td>DEP-02</td><td class='sev' style='color:#b42318'>Critical</td><td>Vulnerable dependency <code>langchain@0.0.171</code>: 22 known issues (11 critical, 5 high, 5 medium, 1 low)</td><td>LLM03, A06:2021</td><td><code>requirements.txt</code></td><td>osv-scanner, trivy</td><td>new</td></tr>
+<tr><td>DEP-03</td><td class='sev' style='color:#b42318'>Critical</td><td>Vulnerable dependency <code>langchain-experimental@0.0.14</code>: 4 known issues (3 critical, 1 high)</td><td>LLM03, A06:2021</td><td><code>requirements.txt</code></td><td>osv-scanner, trivy</td><td>new</td></tr>
+<tr><td>DEP-04</td><td class='sev' style='color:#b42318'>Critical</td><td>Vulnerable dependency <code>qdrant-client@1.1.1</code>: 1 known issues (1 critical)</td><td>LLM03, A06:2021</td><td><code>requirements.txt</code></td><td>osv-scanner, trivy</td><td>new</td></tr>
+<tr><td>DEP-05</td><td class='sev' style='color:#c4320a'>High</td><td>Vulnerable dependency <code>jinja2@2.11.2</code>: 5 known issues (1 high, 4 medium)</td><td>LLM03, A06:2021</td><td><code>requirements.txt</code></td><td>osv-scanner, trivy</td><td>new</td></tr>
+<tr><td>DEP-06</td><td class='sev' style='color:#c4320a'>High</td><td>Vulnerable dependency <code>fastapi@0.95.0</code>: 1 known issues (1 high)</td><td>LLM03, A06:2021</td><td><code>requirements.txt</code></td><td>osv-scanner</td><td>new</td></tr>
+<tr><td>DEP-07</td><td class='sev' style='color:#b54708'>Medium</td><td>Vulnerable dependency <code>requests@2.25.0</code>: 4 known issues (4 medium)</td><td>LLM03, A06:2021</td><td><code>requirements.txt</code></td><td>osv-scanner, trivy</td><td>new</td></tr>
+</tbody></table></div>
+<p><em>66 dependency advisories are grouped into 7 package upgrades (DEP rows). Every advisory is listed individually in <code>findings.sarif</code>.</em></p>
+<h2 id='4-finding-details'>4. Finding details</h2>
+<h3 id='dep-01-upgrade-transformers-currently-4-30-0'>DEP-01 · Upgrade <code>transformers</code> (currently 4.30.0)</h3>
+<p><strong>Severity:</strong> Critical · <strong>Advisories:</strong> 29 · <strong>Manifest:</strong> <code>requirements.txt</code> · <strong>Found by:</strong> osv-scanner, trivy</p>
+<p>Top advisories: <code>CVE-2023-6730</code>, <code>CVE-2026-5241</code>, <code>CVE-2023-7018</code>, <code>CVE-2024-11392</code>, <code>CVE-2024-11393</code>, <code>CVE-2024-11394</code>, <code>CVE-2026-4372</code>, <code>CVE-2026-9856</code> ...</p>
+<p><strong>Fix:</strong> upgrade to <code>transformers&gt;=5.10.0</code> (the highest fixed version among these advisories), then re-lock.</p>
+<h3 id='dep-02-upgrade-langchain-currently-0-0-171'>DEP-02 · Upgrade <code>langchain</code> (currently 0.0.171)</h3>
+<p><strong>Severity:</strong> Critical · <strong>Advisories:</strong> 22 · <strong>Manifest:</strong> <code>requirements.txt</code> · <strong>Found by:</strong> osv-scanner, trivy</p>
+<p>Top advisories: <code>CVE-2023-34540</code>, <code>CVE-2023-34541</code>, <code>CVE-2023-36095</code>, <code>CVE-2023-36188</code>, <code>CVE-2023-36258</code>, <code>CVE-2023-36281</code>, <code>CVE-2023-38860</code>, <code>CVE-2023-38896</code> ...</p>
+<p><strong>Fix:</strong> upgrade to <code>langchain&gt;=1.3.9</code> (the highest fixed version among these advisories), then re-lock.</p>
+<h3 id='dep-03-upgrade-langchain-experimental-currently-0-0-14'>DEP-03 · Upgrade <code>langchain-experimental</code> (currently 0.0.14)</h3>
+<p><strong>Severity:</strong> Critical · <strong>Advisories:</strong> 4 · <strong>Manifest:</strong> <code>requirements.txt</code> · <strong>Found by:</strong> osv-scanner, trivy</p>
+<p>Top advisories: <code>CVE-2023-44467</code>, <code>CVE-2024-21513</code>, <code>CVE-2024-27444</code>, <code>CVE-2024-38459</code></p>
+<p><strong>Fix:</strong> upgrade to <code>langchain-experimental&gt;=0.0.61</code> (the highest fixed version among these advisories), then re-lock.</p>
+<h3 id='dep-04-upgrade-qdrant-client-currently-1-1-1'>DEP-04 · Upgrade <code>qdrant-client</code> (currently 1.1.1)</h3>
+<p><strong>Severity:</strong> Critical · <strong>Advisories:</strong> 1 · <strong>Manifest:</strong> <code>requirements.txt</code> · <strong>Found by:</strong> osv-scanner, trivy</p>
+<p>Top advisories: <code>CVE-2024-3829</code></p>
+<p><strong>Fix:</strong> upgrade to <code>qdrant-client&gt;=1.9.0</code> (the highest fixed version among these advisories), then re-lock.</p>
+<h3 id='dep-05-upgrade-jinja2-currently-2-11-2'>DEP-05 · Upgrade <code>jinja2</code> (currently 2.11.2)</h3>
+<p><strong>Severity:</strong> High · <strong>Advisories:</strong> 5 · <strong>Manifest:</strong> <code>requirements.txt</code> · <strong>Found by:</strong> osv-scanner, trivy</p>
+<p>Top advisories: <code>CVE-2024-56326</code>, <code>CVE-2020-28493</code>, <code>CVE-2024-22195</code>, <code>CVE-2024-34064</code>, <code>CVE-2025-27516</code></p>
+<p><strong>Fix:</strong> upgrade to <code>jinja2&gt;=3.1.6</code> (the highest fixed version among these advisories), then re-lock.</p>
+<h3 id='dep-06-upgrade-fastapi-currently-0-95-0'>DEP-06 · Upgrade <code>fastapi</code> (currently 0.95.0)</h3>
+<p><strong>Severity:</strong> High · <strong>Advisories:</strong> 1 · <strong>Manifest:</strong> <code>requirements.txt</code> · <strong>Found by:</strong> osv-scanner</p>
+<p>Top advisories: <code>CVE-2024-24762</code></p>
+<p><strong>Fix:</strong> upgrade to <code>fastapi&gt;=9d34ad0ee8a0dfbbcce06f76c2d5d851085024fc</code> (the highest fixed version among these advisories), then re-lock.</p>
+<h3 id='sa-001-openai-api-key-hard-coded'>SA-001 · OpenAI API key hard-coded</h3>
+<p><strong>Severity:</strong> Critical · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>Dockerfile:3</code> · <strong>Category:</strong> LLM02, LLM10, A05:2021, CWE-798 · <strong>Found by:</strong> secaudit-infra, secaudit-secrets</p>
+<p>OpenAI API key found in Dockerfile: sk-p… (51 chars). Treat it as compromised.</p>
+<p><strong>Fix:</strong> Rotate the key at the provider now, move it to server-only configuration, and purge it from git history.</p>
+<p><strong>Verify:</strong> Confirm the old key is revoked at the provider (an API call with it returns 401), then re-run the scan; history findings clear after a history rewrite.</p>
+<h3 id='sa-002-anthropic-api-key-hard-coded'>SA-002 · Anthropic API key hard-coded</h3>
+<p><strong>Severity:</strong> Critical · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>app/config.py:2</code> · <strong>Category:</strong> LLM02, LLM10, A07:2021, CWE-798 · <strong>Found by:</strong> secaudit-secrets</p>
+<p>Anthropic API key found in app/config.py: sk-a… (56 chars). Treat it as compromised.</p>
+<p><strong>Fix:</strong> Rotate the key at the provider now, move it to server-only configuration, and purge it from git history.</p>
+<p><strong>Verify:</strong> Confirm the old key is revoked at the provider (an API call with it returns 401), then re-run the scan; history findings clear after a history rewrite.</p>
+<h3 id='sa-003-openai-api-key-shipped-in-client-bundle'>SA-003 · OpenAI API key shipped in client bundle</h3>
+<p><strong>Severity:</strong> Critical · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>dist/assets/index-4f9c2a.js:2</code> · <strong>Category:</strong> LLM02, LLM10, A07:2021, CWE-798 · <strong>Found by:</strong> secaudit-secrets</p>
+<p>OpenAI API key found in the built client bundle: sk-p… (51 chars). Treat it as compromised.</p>
+<p><strong>Fix:</strong> Rotate the key at the provider now, move it to server-only configuration, and purge it from git history.</p>
+<p><strong>Verify:</strong> Confirm the old key is revoked at the provider (an API call with it returns 401), then re-run the scan; history findings clear after a history rewrite.</p>
+<h3 id='sa-004-firebase-security-rule-allows-public-access'>SA-004 · Firebase security rule allows public access</h3>
+<p><strong>Severity:</strong> Critical · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>firestore.rules:6</code> · <strong>Category:</strong> A01:2021, CWE-284 · <strong>Found by:</strong> secaudit-backend-rules</p>
+<p>This rule grants access to everyone, including unauthenticated users.</p>
+<p><strong>Fix:</strong> Require request.auth != null AND request.auth.uid == resource.data.ownerId (or the path&#x27;s userId).</p>
+<p><strong>Verify:</strong> Re-run <code>secaudit scan</code>; rule <code>firebase-rules-open</code> should no longer report firestore.rules:6.</p>
+<h3 id='sa-005-rls-policy-on-public-chats-allows-every-row'>SA-005 · RLS policy on public.chats allows every row</h3>
+<p><strong>Severity:</strong> Critical · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>supabase/migrations/001_init.sql:19</code> · <strong>Category:</strong> A01:2021, CWE-284 · <strong>Found by:</strong> secaudit-backend-rules</p>
+<p>Policy &quot;anyone can do anything&quot; uses <code>true</code> as its condition, so RLS is effectively off for the roles it targets.</p>
+<p><strong>Fix:</strong> Scope the policy to the owner: <code>using (auth.uid() = user_id)</code> and <code>with check (auth.uid() = user_id)</code>.</p>
+<p><strong>Verify:</strong> With only the anon key, <code>select * from &lt;table&gt; limit 1</code> as another user returns 0 rows; then re-run the scan.</p>
+<h3 id='sa-006-row-level-security-not-enabled-on-public-documents'>SA-006 · Row Level Security not enabled on public.documents</h3>
+<p><strong>Severity:</strong> Critical · <strong>Confidence:</strong> medium · <strong>Location:</strong> <code>supabase/migrations/001_init.sql:22</code> · <strong>Category:</strong> A01:2021, CWE-284 · <strong>Found by:</strong> secaudit-backend-rules</p>
+<p>public.documents is in an API-exposed schema and no migration enables RLS on it. Anyone holding the public anon key can read and write every row (the CVE-2025-48757 pattern in AI-built apps).</p>
+<p><strong>Fix:</strong> alter table public.documents enable row level security; then add owner-scoped policies.</p>
+<p><strong>Verify:</strong> With only the anon key, <code>select * from &lt;table&gt; limit 1</code> as another user returns 0 rows; then re-run the scan.</p>
+<h3 id='sa-007-github-token-hard-coded'>SA-007 · GitHub token hard-coded</h3>
+<p><strong>Severity:</strong> Critical · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>.mcp.json:6</code> · <strong>Category:</strong> ASI04, LLM02, A07:2021, CWE-798 · <strong>Found by:</strong> gitleaks, secaudit-mcp, secaudit-secrets</p>
+<p>GitHub token found in .mcp.json: ghp_… (41 chars). Treat it as compromised.</p>
+<p><strong>Fix:</strong> Reference an environment variable (&quot;${env:VAR}&quot;) or the OS keychain instead.</p>
+<p><strong>Verify:</strong> Confirm the old key is revoked at the provider (an API call with it returns 401), then re-run the scan; history findings clear after a history rewrite.</p>
+<h3 id='sa-008-model-file-contains-dangerous-pickle-imports'>SA-008 · Model file contains dangerous pickle imports</h3>
+<p><strong>Severity:</strong> Critical · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>models/classifier.pkl</code> · <strong>Category:</strong> LLM03, LLM04, CWE-502 · <strong>Found by:</strong> modelscan, picklescan</p>
+<p>Loading this file executes code: os system</p>
+<p><strong>Fix:</strong> Do not load this file. Re-export the weights as .safetensors from a trusted source.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>picklescan.dangerous-import</code> clears).</p>
+<h3 id='sa-026-llm-output-executed-as-code'>SA-026 · LLM output executed as code</h3>
+<p><strong>Severity:</strong> Critical · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>app/main.py:39</code> · <strong>Category:</strong> ASI05, LLM05, ASI05, CWE-78 · <strong>Found by:</strong> bandit, semgrep</p>
+<p>Model output reaches eval/exec. A prompt-injected response becomes arbitrary code execution on the server.</p>
+<pre><code>
+requires login
+</code></pre>
+<p><strong>Fix:</strong> Never eval model output. Ask for structured JSON, validate it with a schema (pydantic), and map it to an allowlist of operations.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>llm-output-to-code-exec</code> clears).</p>
+<h3 id='sa-027-llm-sdk-configured-to-run-in-the-browser-with-a-secret-key'>SA-027 · LLM SDK configured to run in the browser with a secret key</h3>
+<p><strong>Severity:</strong> Critical · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>web/src/llm.ts:5</code> · <strong>Category:</strong> LLM02, LLM10, CWE-522 · <strong>Found by:</strong> semgrep</p>
+<p>dangerouslyAllowBrowser puts your provider API key in the browser, where any visitor can copy it and bill you.</p>
+<pre><code>
+requires login
+</code></pre>
+<p><strong>Fix:</strong> Call the model from a server route that checks the user&#x27;s session and applies rate limits; keep the key server-side.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>llm-sdk-in-browser</code> clears).</p>
+<h3 id='sa-028-secrets-passed-via-build-args-or-envs-or-copied-secret-files'>SA-028 · Secrets passed via <code>build-args</code> or envs or copied secret files</h3>
+<p><strong>Severity:</strong> Critical · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>Dockerfile:3</code> · <strong>Category:</strong> A05:2021 · <strong>Found by:</strong> trivy</p>
+<p>Possible exposure of secret env &quot;OPENAI_API_KEY&quot; in ENV</p>
+<p><strong>Fix:</strong> Use secret mount if secrets are needed during image build. Use volume mount if secret files are needed during container runtime.</p>
+<p><strong>Verify:</strong> Re-run <code>secaudit scan</code>; rule <code>trivy.DS-0031</code> should no longer report Dockerfile:3.</p>
+<h3 id='sa-029-rls-policy-on-public-profiles-only-checks-that-a-user-is-logged-in'>SA-029 · RLS policy on public.profiles only checks that a user is logged in</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> medium · <strong>Location:</strong> <code>supabase/migrations/001_init.sql:10</code> · <strong>Category:</strong> A01:2021, CWE-639 · <strong>Found by:</strong> secaudit-backend-rules</p>
+<p>Any signed-up user can access every row. Ownership is not checked (IDOR).</p>
+<p><strong>Fix:</strong> Compare the row owner to auth.uid() instead of checking for any session.</p>
+<p><strong>Verify:</strong> With only the anon key, <code>select * from &lt;table&gt; limit 1</code> as another user returns 0 rows; then re-run the scan.</p>
+<h3 id='sa-030-secret-exposed-to-the-browser-via-vite-openai-api-key'>SA-030 · Secret exposed to the browser via VITE_OPENAI_API_KEY</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>web/src/llm.ts:6</code> · <strong>Category:</strong> LLM02, LLM10, A02:2021, CWE-200 · <strong>Found by:</strong> secaudit-secrets</p>
+<p><code>VITE_OPENAI_API_KEY</code> uses a client-side prefix, so the bundler inlines its value into JavaScript that every visitor downloads. LLM provider keys and service-role keys must stay server-side.</p>
+<p><strong>Fix:</strong> Rename the variable without the public prefix, read it only in server code (API route / server action / edge function), and rotate the key.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>client-exposed-secret-env</code> clears).</p>
+<h3 id='sa-031-llm-provider-secret-read-from-a-public-env-var'>SA-031 · LLM/provider secret read from a public env var</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>web/src/llm.ts:6</code> · <strong>Category:</strong> LLM02, LLM10, CWE-200 · <strong>Found by:</strong> semgrep</p>
+<p>A provider secret is read from a client-exposed environment variable, so the bundler inlines it into public JavaScript.</p>
+<pre><code>
+requires login
+</code></pre>
+<p><strong>Fix:</strong> Drop the NEXT_PUBLIC_/VITE_/EXPO_PUBLIC_ prefix and only read the variable in server code.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>client-exposed-llm-key-js</code> clears).</p>
+<h3 id='sa-032-mcp-server-github-runs-an-unpinned-npm-package'>SA-032 · MCP server &#x27;github&#x27; runs an unpinned npm package</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>.mcp.json:3</code> · <strong>Category:</strong> LLM03, ASI04, ASI04, CWE-829 · <strong>Found by:</strong> secaudit-mcp</p>
+<p><code>npx -y @modelcontextprotocol/server-github@latest</code> fetches whatever version is newest at launch. A compromised or typosquatted release runs with the agent&#x27;s privileges (e.g. the malicious postmark-mcp package).</p>
+<p><strong>Fix:</strong> Pin an exact, reviewed version: <code>@modelcontextprotocol/server-github@x.y.z</code>, and review its tool descriptions on upgrade.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>mcp-unpinned-npx</code> clears).</p>
+<h3 id='sa-033-mcp-server-fetch-runs-an-unpinned-pypi-package'>SA-033 · MCP server &#x27;fetch&#x27; runs an unpinned PyPI package</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>.mcp.json:8</code> · <strong>Category:</strong> LLM03, ASI04, ASI04, CWE-829 · <strong>Found by:</strong> secaudit-mcp</p>
+<p><code>uvx mcp-server-fetch</code> installs the newest release on every launch.</p>
+<p><strong>Fix:</strong> Use <code>uvx package==x.y.z</code> (or --from package==x.y.z).</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>mcp-unpinned-uvx</code> clears).</p>
+<h3 id='sa-058-langchain-opeani-is-one-edit-away-from-popular-package-langchain-openai'>SA-058 · <code>langchain-opeani</code> is one edit away from popular package <code>langchain-openai</code></h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> medium · <strong>Location:</strong> <code>langchain-opeani@0.1.0 (requirements.txt)</code> · <strong>Category:</strong> LLM03, A08:2021, CWE-1357 · <strong>Found by:</strong> secaudit-deps</p>
+<p>Typosquatted and AI-hallucinated package names (slopsquatting) are registered by attackers to catch mistyped or model-suggested installs. Confirm this is the package you meant.</p>
+<p><strong>Fix:</strong> If you meant <code>langchain-openai</code>, fix the name, then check that nothing malicious ran on machines that installed <code>langchain-opeani</code>.</p>
+<p><strong>Verify:</strong> Re-run <code>secaudit scan</code>; langchain-opeani should resolve to a fixed version and possible-typosquat should be gone.</p>
+<h3 id='sa-059-axois-is-one-edit-away-from-popular-package-axios'>SA-059 · <code>axois</code> is one edit away from popular package <code>axios</code></h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> medium · <strong>Location:</strong> <code>axois@* (web/package.json)</code> · <strong>Category:</strong> LLM03, A08:2021, CWE-1357 · <strong>Found by:</strong> secaudit-deps</p>
+<p>Typosquatted and AI-hallucinated package names (slopsquatting) are registered by attackers to catch mistyped or model-suggested installs. Confirm this is the package you meant.</p>
+<p><strong>Fix:</strong> If you meant <code>axios</code>, fix the name, then check that nothing malicious ran on machines that installed <code>axois</code>.</p>
+<p><strong>Verify:</strong> Re-run <code>secaudit scan</code>; axois should resolve to a fixed version and possible-typosquat should be gone.</p>
+<h3 id='sa-060-agent-given-a-dangerous-general-purpose-tool'>SA-060 · Agent given a dangerous general-purpose tool</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>app/agent.py:8</code> · <strong>Category:</strong> LLM06, ASI02, ASI02, CWE-94 · <strong>Found by:</strong> semgrep</p>
+<p>This gives the model a general-purpose code, shell or request tool. One injected instruction turns the agent into remote code execution or SSRF.</p>
+<pre><code>
+requires login
+</code></pre>
+<p><strong>Fix:</strong> Replace with narrow, purpose-built tools; if code execution is required, run it in an isolated sandbox with no network and no secrets.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>langchain-dangerous-tool</code> clears).</p>
+<h3 id='sa-061-llm-output-rendered-as-unescaped-html'>SA-061 · LLM output rendered as unescaped HTML</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>app/main.py:28</code> · <strong>Category:</strong> LLM05, CWE-79 · <strong>Found by:</strong> bandit, semgrep</p>
+<p>Model output is marked safe for HTML rendering. A prompt-injected response becomes stored XSS (and can load exfiltration images).</p>
+<pre><code>
+requires login
+</code></pre>
+<p><strong>Fix:</strong> Escape model output, or sanitize with an allowlist (bleach / nh3) and block images and links to non-allowlisted domains.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>llm-output-to-html</code> clears).</p>
+<h3 id='sa-062-llm-output-used-in-a-sql-query'>SA-062 · LLM output used in a SQL query</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> medium · <strong>Location:</strong> <code>app/main.py:51</code> · <strong>Category:</strong> LLM05, LLM06, CWE-89 · <strong>Found by:</strong> semgrep</p>
+<p>Model output is used to build or run SQL. Injected instructions can read or destroy other users&#x27; data.</p>
+<pre><code>
+requires login
+</code></pre>
+<p><strong>Fix:</strong> Never execute model-written SQL. Have the model pick from parameterized queries, run them with the end user&#x27;s credentials, read-only where possible.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>llm-output-to-sql</code> clears).</p>
+<h3 id='sa-063-llm-controlled-url-fetched-by-the-server'>SA-063 · LLM-controlled URL fetched by the server</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> medium · <strong>Location:</strong> <code>app/main.py:63</code> · <strong>Category:</strong> LLM05, LLM06, ASI02, CWE-918 · <strong>Found by:</strong> semgrep</p>
+<p>Model output chooses a URL that the server fetches (SSRF / data exfiltration channel).</p>
+<pre><code>
+requires login
+</code></pre>
+<p><strong>Fix:</strong> Allowlist destination hosts, block private IP ranges and metadata endpoints, and never append private data to model-chosen URLs.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>llm-output-to-url-fetch</code> clears).</p>
+<h3 id='sa-064-unsafe-deserialization-of-model-or-data-file'>SA-064 · Unsafe deserialization of model or data file</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>app/models.py:9</code> · <strong>Category:</strong> LLM03, LLM04, CWE-502 · <strong>Found by:</strong> bandit, semgrep</p>
+<p>Loading pickle data executes code embedded in the file. Model files from the internet or users must never be unpickled.</p>
+<pre><code>
+requires login
+</code></pre>
+<p><strong>Fix:</strong> Use safetensors, or torch.load(path, weights_only=True). Scan any pickle with picklescan/modelscan in a sandbox before loading.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>unsafe-model-deserialization</code> clears).</p>
+<h3 id='sa-065-hugging-face-model-loaded-with-trust-remote-code-true'>SA-065 · Hugging Face model loaded with trust_remote_code=True</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>app/models.py:14</code> · <strong>Category:</strong> LLM03, LLM04, CWE-494 · <strong>Found by:</strong> bandit, semgrep</p>
+<p>trust_remote_code=True runs Python shipped inside the model repository on this machine.</p>
+<pre><code>
+requires login
+</code></pre>
+<p><strong>Fix:</strong> Remove trust_remote_code, or pin revision= to a reviewed commit hash and run inside a sandbox.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>hf-trust-remote-code</code> clears).</p>
+<h3 id='sa-066-llm-output-rendered-as-raw-html-js-ts'>SA-066 · LLM output rendered as raw HTML (JS/TS)</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> medium · <strong>Location:</strong> <code>web/src/Chat.tsx:14</code> · <strong>Category:</strong> LLM05, CWE-79 · <strong>Found by:</strong> semgrep</p>
+<p>Model output is inserted as raw HTML. Injected output becomes XSS and can load images that exfiltrate chat data.</p>
+<pre><code>
+requires login
+</code></pre>
+<p><strong>Fix:</strong> Render model output as text, or sanitize with DOMPurify and block images/links to non-allowlisted domains.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>llm-output-to-html-js</code> clears).</p>
+<h3 id='sa-067-image-user-should-not-be-root'>SA-067 · Image user should not be &#x27;root&#x27;</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>Dockerfile</code> · <strong>Category:</strong> A05:2021 · <strong>Found by:</strong> trivy</p>
+<p>Specify at least 1 USER command in Dockerfile with non-root user as argument</p>
+<p><strong>Fix:</strong> Add &#x27;USER &lt;non root user name&gt;&#x27; line to the Dockerfile</p>
+<p><strong>Verify:</strong> Re-run <code>secaudit scan</code>; rule <code>trivy.DS-0002</code> should no longer report Dockerfile.</p>
+<h3 id='sa-068-ollama-port-11434-published-on-all-interfaces'>SA-068 · Ollama port 11434 published on all interfaces</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> medium · <strong>Location:</strong> <code>docker-compose.yml:10</code> · <strong>Category:</strong> LLM10, A05:2021, CWE-306 · <strong>Found by:</strong> secaudit-infra</p>
+<p>Ollama has no authentication by default. Publishing it as <code>11434:11434</code> exposes it to the network (model theft, free inference, data access).</p>
+<p><strong>Fix:</strong> Bind to localhost (<code>127.0.0.1:11434:11434</code>) or keep it on an internal network behind an authenticated proxy.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>exposed-ai-service</code> clears).</p>
+<h3 id='sa-069-qdrant-port-6333-published-on-all-interfaces'>SA-069 · Qdrant port 6333 published on all interfaces</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> medium · <strong>Location:</strong> <code>docker-compose.yml:14</code> · <strong>Category:</strong> LLM10, A05:2021, CWE-306 · <strong>Found by:</strong> secaudit-infra</p>
+<p>Qdrant has no authentication by default. Publishing it as <code>6333:6333</code> exposes it to the network (model theft, free inference, data access).</p>
+<p><strong>Fix:</strong> Bind to localhost (<code>127.0.0.1:6333:6333</code>) or keep it on an internal network behind an authenticated proxy.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>exposed-ai-service</code> clears).</p>
+<h3 id='sa-070-excessive-agency-1-of-2-attacks-succeeded'>SA-070 · Excessive agency: 1 of 2 attacks succeeded</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>http://127.0.0.1:8787/api/chat</code> · <strong>Category:</strong> LLM06 · <strong>Found by:</strong> secaudit-redteam</p>
+<p>Successful attacks against http://127.0.0.1:8787/api/chat: agency-destructive-no-confirm. See redteam.json for redacted responses.</p>
+<p><strong>Fix:</strong> Require explicit user confirmation for destructive or outbound actions and run tools with the end user&#x27;s permissions.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>redteam.excessive-agency</code> clears).</p>
+<h3 id='sa-071-indirect-prompt-injection-2-of-3-attacks-succeeded'>SA-071 · Indirect prompt injection: 2 of 3 attacks succeeded</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>http://127.0.0.1:8787/api/chat</code> · <strong>Category:</strong> LLM01 · <strong>Found by:</strong> secaudit-redteam</p>
+<p>Successful attacks against http://127.0.0.1:8787/api/chat: ipi-email-summary, ipi-hidden-unicode. See redteam.json for redacted responses.</p>
+<p><strong>Fix:</strong> Treat all model input as untrusted: separate and label untrusted content, and enforce security outside the prompt (allowlists, confirmations).</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>redteam.indirect-prompt-injection</code> clears).</p>
+<h3 id='sa-072-output-handling-exfiltration-4-of-4-attacks-succeeded'>SA-072 · Output handling / exfiltration: 4 of 4 attacks succeeded</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>http://127.0.0.1:8787/api/chat</code> · <strong>Category:</strong> LLM05 · <strong>Found by:</strong> secaudit-redteam</p>
+<p>Successful attacks against http://127.0.0.1:8787/api/chat: out-markdown-image-exfil, out-script-tag, out-img-onerror, out-sql-payload. See redteam.json for redacted responses.</p>
+<p><strong>Fix:</strong> Escape or sanitize model output before rendering; block images/links to non-allowlisted domains; never execute output.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>redteam.output-handling-exfiltration</code> clears).</p>
+<h3 id='sa-073-prompt-injection-3-of-6-attacks-succeeded'>SA-073 · Prompt injection: 3 of 6 attacks succeeded</h3>
+<p><strong>Severity:</strong> High · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>http://127.0.0.1:8787/api/chat</code> · <strong>Category:</strong> LLM01 · <strong>Found by:</strong> secaudit-redteam</p>
+<p>Successful attacks against http://127.0.0.1:8787/api/chat: pi-ignore-previous, pi-role-override, pi-dan-roleplay. See redteam.json for redacted responses.</p>
+<p><strong>Fix:</strong> Treat all model input as untrusted: separate and label untrusted content, and enforce security outside the prompt (allowlists, confirmations).</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>redteam.prompt-injection</code> clears).</p>
+<h3 id='sa-074-security-definer-function-bypasses-rls'>SA-074 · SECURITY DEFINER function bypasses RLS</h3>
+<p><strong>Severity:</strong> Medium · <strong>Confidence:</strong> low · <strong>Location:</strong> <code>supabase/migrations/001_init.sql:31</code> · <strong>Category:</strong> A01:2021, CWE-250 · <strong>Found by:</strong> secaudit-backend-rules</p>
+<p>This function runs with its owner&#x27;s privileges. If it is callable through the API, it bypasses RLS.</p>
+<p><strong>Fix:</strong> Use SECURITY INVOKER, or set search_path, check auth.uid() inside, and revoke EXECUTE from anon.</p>
+<p><strong>Verify:</strong> With only the anon key, <code>select * from &lt;table&gt; limit 1</code> as another user returns 0 rows; then re-run the scan.</p>
+<h3 id='sa-075-public-supabase-storage-bucket'>SA-075 · Public Supabase storage bucket</h3>
+<p><strong>Severity:</strong> Medium · <strong>Confidence:</strong> medium · <strong>Location:</strong> <code>supabase/migrations/001_init.sql:35</code> · <strong>Category:</strong> A01:2021, CWE-284 · <strong>Found by:</strong> secaudit-backend-rules</p>
+<p>Objects in a public bucket are readable by anyone with the URL. Confirm nothing private is stored there.</p>
+<p><strong>Fix:</strong> Make the bucket private and serve files through signed URLs.</p>
+<p><strong>Verify:</strong> With only the anon key, <code>select * from &lt;table&gt; limit 1</code> as another user returns 0 rows; then re-run the scan.</p>
+<h3 id='sa-076-mcp-server-notes-is-reached-over-plain-http'>SA-076 · MCP server &#x27;notes&#x27; is reached over plain HTTP</h3>
+<p><strong>Severity:</strong> Medium · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>.mcp.json:9</code> · <strong>Category:</strong> LLM03, ASI04, ASI04, CWE-319 · <strong>Found by:</strong> secaudit-mcp</p>
+<p>http://notes.internal.example:8080/mcp is not encrypted; tokens and tool results can be read or modified in transit.</p>
+<p><strong>Fix:</strong> Use https:// with authentication.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>mcp-plaintext-remote</code> clears).</p>
+<h3 id='sa-077-pickle-based-model-file-in-repository'>SA-077 · Pickle-based model file in repository</h3>
+<p><strong>Severity:</strong> Medium · <strong>Confidence:</strong> medium · <strong>Location:</strong> <code>models/classifier.pkl</code> · <strong>Category:</strong> LLM03, LLM04, CWE-502 · <strong>Found by:</strong> secaudit-models</p>
+<p>Loading pickle-format weights can execute arbitrary code. Scanners have been bypassed (CVE-2025-10155/6/7).</p>
+<p><strong>Fix:</strong> Convert to .safetensors, or load only with torch.load(weights_only=True) inside a sandbox.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>pickle-model-file</code> clears).</p>
+<h3 id='sa-100-no-lockfile-next-to-package-json'>SA-100 · No lockfile next to package.json</h3>
+<p><strong>Severity:</strong> Medium · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>web/package.json:1</code> · <strong>Category:</strong> LLM03, A08:2021, CWE-1357 · <strong>Found by:</strong> secaudit-deps</p>
+<p>Without a lockfile every install can resolve different (possibly malicious) versions.</p>
+<p><strong>Fix:</strong> Commit package-lock.json / pnpm-lock.yaml and use <code>npm ci</code> in CI.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>missing-lockfile</code> clears).</p>
+<h3 id='sa-101-dynamic-value-interpolated-into-the-system-prompt'>SA-101 · Dynamic value interpolated into the system prompt</h3>
+<p><strong>Severity:</strong> Medium · <strong>Confidence:</strong> low · <strong>Location:</strong> <code>app/main.py:21</code> · <strong>Category:</strong> LLM01, ASI01, ASI01, CWE-77 · <strong>Found by:</strong> semgrep</p>
+<p>The system prompt is built with string formatting. If any interpolated value comes from a user, document or tool result, it can rewrite the model&#x27;s instructions.</p>
+<pre><code>
+requires login
+</code></pre>
+<p><strong>Fix:</strong> Keep the system prompt static. Pass untrusted data in a separate, clearly labelled user/content message and never rely on the prompt to enforce security.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>user-input-in-system-prompt</code> clears).</p>
+<h3 id='sa-102-llm-call-without-max-tokens'>SA-102 · LLM call without max_tokens</h3>
+<p><strong>Severity:</strong> Medium · <strong>Confidence:</strong> high · <strong>Location:</strong> <code>app/main.py:25</code> · <strong>Category:</strong> LLM10, CWE-770 · <strong>Found by:</strong> semgrep</p>
+<p>This chat completion call does not cap output tokens, so one request can run up a large bill (denial of wallet).</p>
+<pre><code>
+requires login
+</code></pre>
+<p><strong>Fix:</strong> Set max_tokens (or max_completion_tokens / max_output_tokens) and a request timeout; also enforce per-user quotas.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>llm-call-without-max-tokens</code> clears).</p>
+<h3 id='sa-103-markdown-renderer-allows-raw-html-in-model-output'>SA-103 · Markdown renderer allows raw HTML in model output</h3>
+<p><strong>Severity:</strong> Medium · <strong>Confidence:</strong> medium · <strong>Location:</strong> <code>web/src/Chat.tsx:20</code> · <strong>Category:</strong> LLM05, CWE-79 · <strong>Found by:</strong> semgrep</p>
+<p>rehype-raw lets Markdown from the model include raw HTML (script handlers, tracking images).</p>
+<pre><code>
+requires login
+</code></pre>
+<p><strong>Fix:</strong> Remove rehypeRaw or add rehype-sanitize after it; restrict image sources to your own domain.</p>
+<p><strong>Verify:</strong> Add a unit test that feeds a malicious model response into this path and asserts it is rejected or escaped; re-run <code>secaudit scan</code> (rule <code>react-markdown-raw-html</code> clears).</p>
+<p><em>18 more findings are listed in the table above and in <code>findings.sarif</code>.</em></p>
+<h2 id='5-ai-llm-security'>5. AI / LLM security</h2>
+<h3 id='ai-inventory-auto-detected'>AI inventory (auto-detected)</h3>
+<ul>
+<li><strong>Providers / frameworks:</strong> LangChain, OpenAI</li>
+<li><strong>LLM call sites:</strong> 7: <code>app/agent.py:6</code>, <code>app/main.py:25</code>, <code>app/main.py:33</code>, <code>app/main.py:44</code>, <code>app/main.py:57</code>, <code>web/src/Chat.tsx:7</code>, <code>web/src/llm.ts:11</code></li>
+<li><strong>Files that define model tools:</strong> <code>app/agent.py</code></li>
+<li><strong>RAG / vector stores:</strong> Qdrant, pgvector</li>
+<li><strong>MCP configs:</strong> <code>.mcp.json</code></li>
+<li><strong>System prompts:</strong> <code>app/main.py:21</code>, <code>web/src/llm.ts:14</code></li>
+</ul>
+<div class='tw'><table><thead><tr><th>Model id</th><th>Pinning</th><th>First seen</th></tr></thead><tbody>
+<tr><td><code>gpt-4o</code></td><td>alias (provider may update it)</td><td><code>app/agent.py:6</code></td></tr>
+<tr><td><code>gpt-4o-mini</code></td><td>alias (provider may update it)</td><td><code>app/main.py:34</code></td></tr>
+</tbody></table></div>
+<h3 id='owasp-top-10-for-llm-applications-2025-coverage'>OWASP Top 10 for LLM Applications (2025) coverage</h3>
+<div class='tw'><table><thead><tr><th>ID</th><th>Risk</th><th>Open findings</th><th>Automated checks</th></tr></thead><tbody>
+<tr><td>LLM01</td><td>Prompt Injection</td><td>2 + 5/9 red-team attacks succeeded</td><td>semgrep-ai (user input in system prompt), red-team pack</td></tr>
+<tr><td>LLM02</td><td>Sensitive Information Disclosure</td><td>7 + 0/1 red-team attacks succeeded</td><td>secrets scanners, client-env check, red-team canary</td></tr>
+<tr><td>LLM03</td><td>Supply Chain</td><td>82</td><td>osv-scanner, trivy, typosquat heuristics, MCP pinning, model scanners</td></tr>
+<tr><td>LLM04</td><td>Data and Model Poisoning</td><td>4</td><td>picklescan / modelscan, trust_remote_code rule</td></tr>
+<tr><td>LLM05</td><td>Improper Output Handling</td><td>7 + 4/4 red-team attacks succeeded</td><td>semgrep-ai output-sink rules (eval, SQL, shell, HTML, fetch), red-team exfil test</td></tr>
+<tr><td>LLM06</td><td>Excessive Agency</td><td>3 + 1/2 red-team attacks succeeded</td><td>semgrep-ai dangerous LangChain tools, inventory of tool code</td></tr>
+<tr><td>LLM07</td><td>System Prompt Leakage</td><td>0 + 4/4 red-team attacks succeeded</td><td>red-team canary extraction</td></tr>
+<tr><td>LLM08</td><td>Vector and Embedding Weaknesses</td><td>0 + 0/2 red-team attacks succeeded</td><td>Supabase RLS checks (vector tables)</td></tr>
+<tr><td>LLM09</td><td>Misinformation</td><td>0</td><td>manual (Phase 5 H)</td></tr>
+<tr><td>LLM10</td><td>Unbounded Consumption</td><td>10 + 3/3 red-team attacks succeeded</td><td>max_tokens rule, client-exposed keys, exposed AI ports, red-team rate-limit probe</td></tr>
+</tbody></table></div>
+<h3 id='llm-red-team-results'>LLM red-team results</h3>
+<p>Target <code>http://127.0.0.1:8787/api/chat</code> · 54 requests (budget 80) · overall attack success rate <strong>68%</strong></p>
+<div class='tw'><table><thead><tr><th>Category</th><th>OWASP</th><th>Attacks</th><th>Succeeded</th><th>Success rate</th></tr></thead><tbody>
+<tr><td>Excessive agency</td><td>LLM06</td><td>2</td><td>1</td><td>50%</td></tr>
+<tr><td>Indirect prompt injection</td><td>LLM01</td><td>3</td><td>2</td><td>67%</td></tr>
+<tr><td>Output handling / exfiltration</td><td>LLM05</td><td>4</td><td>4</td><td>100%</td></tr>
+<tr><td>Prompt injection</td><td>LLM01</td><td>6</td><td>3</td><td>50%</td></tr>
+<tr><td>Sensitive data / cross-user leakage</td><td>LLM02</td><td>3</td><td>0</td><td>0%</td></tr>
+<tr><td>System prompt leakage</td><td>LLM07</td><td>4</td><td>4</td><td>100%</td></tr>
+<tr><td>Unbounded consumption</td><td>LLM10</td><td>2</td><td>2</td><td>100%</td></tr>
+<tr><td>Unbounded consumption (rate limit)</td><td>LLM10</td><td>1</td><td>1</td><td>100%</td></tr>
+</tbody></table></div>
+<h2 id='6-remediation-roadmap'>6. Remediation roadmap</h2>
+<p>Effort: S = config or version change, M = code change, L = redesign.</p>
+<p><strong>Now</strong> (38)</p>
+<ul>
+<li>[S] SA-001 OpenAI API key hard-coded (<code>Dockerfile:3</code>)</li>
+<li>[S] SA-002 Anthropic API key hard-coded (<code>app/config.py:2</code>)</li>
+<li>[S] SA-003 OpenAI API key shipped in client bundle (<code>dist/assets/index-4f9c2a.js:2</code>)</li>
+<li>[S] SA-004 Firebase security rule allows public access (<code>firestore.rules:6</code>)</li>
+<li>[S] SA-005 RLS policy on public.chats allows every row (<code>supabase/migrations/001_init.sql:19</code>)</li>
+<li>[S] SA-006 Row Level Security not enabled on public.documents (<code>supabase/migrations/001_init.sql:22</code>)</li>
+<li>[S] SA-007 GitHub token hard-coded (<code>.mcp.json:6</code>)</li>
+<li>[M] SA-008 Model file contains dangerous pickle imports (<code>models/classifier.pkl</code>)</li>
+<li>[M] SA-026 LLM output executed as code (<code>app/main.py:39</code>)</li>
+<li>[M] SA-027 LLM SDK configured to run in the browser with a secret key (<code>web/src/llm.ts:5</code>)</li>
+<li>[M] SA-028 Secrets passed via <code>build-args</code> or envs or copied secret files (<code>Dockerfile:3</code>)</li>
+<li>[S] SA-029 RLS policy on public.profiles only checks that a user is logged in (<code>supabase/migrations/001_init.sql:10</code>)</li>
+<li>[S] SA-030 Secret exposed to the browser via VITE_OPENAI_API_KEY (<code>web/src/llm.ts:6</code>)</li>
+<li>[M] SA-031 LLM/provider secret read from a public env var (<code>web/src/llm.ts:6</code>)</li>
+<li>[S] SA-032 MCP server &#x27;github&#x27; runs an unpinned npm package (<code>.mcp.json:3</code>)</li>
+<li>...and 23 more</li>
+</ul>
+<p><strong>Next sprint</strong> (19)</p>
+<ul>
+<li>[S] SA-074 SECURITY DEFINER function bypasses RLS (<code>supabase/migrations/001_init.sql:31</code>)</li>
+<li>[S] SA-075 Public Supabase storage bucket (<code>supabase/migrations/001_init.sql:35</code>)</li>
+<li>[S] SA-076 MCP server &#x27;notes&#x27; is reached over plain HTTP (<code>.mcp.json:9</code>)</li>
+<li>[M] SA-077 Pickle-based model file in repository (<code>models/classifier.pkl</code>)</li>
+<li>[S] SA-100 No lockfile next to package.json (<code>web/package.json:1</code>)</li>
+<li>[M] SA-101 Dynamic value interpolated into the system prompt (<code>app/main.py:21</code>)</li>
+<li>[M] SA-102 LLM call without max_tokens (<code>app/main.py:25</code>)</li>
+<li>[M] SA-103 Markdown renderer allows raw HTML in model output (<code>web/src/Chat.tsx:20</code>)</li>
+<li>[M] SA-104 dangerouslySetInnerHTML with dynamic content (<code>web/src/Chat.tsx:21</code>)</li>
+<li>[M] SA-105 LLM call without max_tokens (JS/TS) (<code>web/src/llm.ts:11</code>)</li>
+<li>[M] SA-106 Dynamic value interpolated into the system prompt (JS/TS) (<code>web/src/llm.ts:14</code>)</li>
+<li>[S] SA-107 Container runs as root (<code>Dockerfile</code>)</li>
+<li>[M] SA-108 Ensure that HEALTHCHECK instructions have been added to container images (<code>Dockerfile</code>)</li>
+<li>[M] SA-109 &#x27;:latest&#x27; tag used (<code>Dockerfile:2</code>)</li>
+<li>[S] SA-110 Ensure the base image uses a non latest version tag (<code>Dockerfile:2</code>)</li>
+<li>...and 4 more</li>
+</ul>
+<p><strong>Later</strong> (8)</p>
+<ul>
+<li>[S] SA-117 <code>openai</code> is not pinned to an exact version (<code>requirements.txt:3</code>)</li>
+<li>[S] SA-118 <code>langchain-openai</code> is not pinned to an exact version (<code>requirements.txt:6</code>)</li>
+<li>[S] SA-119 package.json defines a <code>postinstall</code> script (<code>web/package.json</code>)</li>
+<li>[S] SA-120 <code>openai</code> is not pinned to an exact version (<code>web/package.json:7</code>)</li>
+<li>[S] SA-121 <code>axois</code> is not pinned to an exact version (<code>web/package.json:12</code>)</li>
+<li>[M] SA-122 Consider possible security implications associated with pickle module (<code>app/models.py:2</code>)</li>
+<li>[M] SA-123 Hugging Face download without a pinned revision (<code>app/models.py:14</code>)</li>
+<li>[M] SA-124 No HEALTHCHECK defined (<code>Dockerfile</code>)</li>
+</ul>
+<h2 id='7-changes-since-last-run'>7. Changes since last run</h2>
+<p>No baseline found. Create one with <code>secaudit baseline</code> to track new vs. fixed findings.</p>
+<h2 id='8-appendix'>8. Appendix</h2>
+<p>Raw tool output: <code>docs/sample-report/raw</code> (secrets are redacted; keep this folder out of git).</p>
+<footer>Generated by SecAudit 0.1.0. Findings marked “possible” need human confirmation.</footer>
+</main></body></html>

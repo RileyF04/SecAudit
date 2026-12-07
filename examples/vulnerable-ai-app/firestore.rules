@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // INTENTIONALLY VULNERABLE DEMO
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}

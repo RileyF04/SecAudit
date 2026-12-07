@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# SecAudit
+.secaudit-cache/
+.secaudit-out/
+security/reports/*/raw/
+docs/sample-report/raw/

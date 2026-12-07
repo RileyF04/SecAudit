@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "secaudit"
+version = "0.1.0"
+description = "One-command security audit pipeline for AI/LLM-powered apps: parallel scanners, merged SARIF, baselines, and LLM red-team packs."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Riley" }]
+dependencies = ["pyyaml>=6.0"]
+keywords = ["security", "sast", "sarif", "llm", "owasp", "prompt-injection", "devsecops"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Environment :: Console",
+]
+
+[project.optional-dependencies]
+scanners = ["semgrep==1.188.0", "bandit==1.9.4", "checkov==3.4.14", "picklescan==1.0.5"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+secaudit = "secaudit.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["secaudit*"]
+
+[tool.setuptools.package-data]
+secaudit = ["data/*", "data/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
