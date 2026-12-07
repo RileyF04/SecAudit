@@ -19,7 +19,7 @@ inputs:
     description: Baseline file of accepted findings.
     default: .secaudit-baseline.json
   upload-sarif:
-    description: Upload findings to GitHub code scanning (needs `security-events: write`).
+    description: "Upload findings to GitHub code scanning (needs security-events: write)."
     default: "true"
   history:
     description: Also scan full git history for secrets (slower; the weekly job turns this on).

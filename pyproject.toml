@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "One-command security audit pipeline for AI/LLM-powered apps: parallel scanners, merged SARIF, baselines, and LLM red-team packs."
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [{ name = "Riley" }]
 dependencies = ["pyyaml>=6.0"]
 keywords = ["security", "sast", "sarif", "llm", "owasp", "prompt-injection", "devsecops"]

@@ -35,4 +35,4 @@ Against a deliberately vulnerable "chat with your docs" app, one run takes a few
 
 ## Stack
 
-Python 3.10+ (standard library plus PyYAML), Semgrep rule language, Docker, GitHub Actions, SARIF 2.1.0.
+Python 3.11+ (standard library plus PyYAML), Semgrep rule language, Docker, GitHub Actions, SARIF 2.1.0.
