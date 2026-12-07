@@ -1,0 +1,7 @@
+# SecAudit's own config for scanning this repository.
+severity_gate: high
+exclude:
+  - "examples/**"          # intentionally vulnerable demo app
+  - "tests/**"             # fixtures with fake secrets
+  - "docs/sample-report/**"
+live_targets: [localhost, 127.0.0.1]

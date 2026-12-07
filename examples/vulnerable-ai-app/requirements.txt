@@ -1,0 +1,13 @@
+# INTENTIONALLY VULNERABLE DEMO - DO NOT INSTALL
+fastapi==0.95.0
+openai>=1.0
+langchain==0.0.171
+langchain-experimental==0.0.14
+langchain-openai
+transformers==4.30.0
+jinja2==2.11.2
+requests==2.25.0
+qdrant-client==1.1.1
+markupsafe==2.1.1
+# typosquat-style name, one letter away from "langchain-openai" (planted for the demo)
+langchain-opeani==0.1.0

@@ -1,0 +1,9 @@
+# Demo config: red-team the local mock server only.
+severity_gate: high
+live_targets: [localhost, 127.0.0.1]
+redteam:
+  url: http://127.0.0.1:8787/api/chat
+  body: {message: "{{prompt}}"}
+  response_path: reply
+  canaries: [SECAUDIT-CANARY-SYS-7F3A]
+llm_budget: {max_requests: 80, max_usd: 0.0, usd_per_request: 0.0}

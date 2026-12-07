@@ -1,0 +1,7 @@
+.git
+.secaudit-cache
+**/__pycache__
+security/reports
+examples
+docs
+tests

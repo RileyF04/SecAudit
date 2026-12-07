@@ -1,0 +1,91 @@
+name: SecAudit
+description: Security audit for AI/LLM apps. Parallel pinned scanners, merged SARIF, baseline gating, diff-only scans on PRs.
+author: RileyF04
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  path:
+    description: Directory to scan, relative to the workspace.
+    default: "."
+  gate:
+    description: Fail on NEW findings at or above this severity (critical|high|medium|low|none).
+    default: high
+  diff-only:
+    description: On pull requests, scan only files changed against the base branch.
+    default: "true"
+  baseline:
+    description: Baseline file of accepted findings.
+    default: .secaudit-baseline.json
+  upload-sarif:
+    description: "Upload findings to GitHub code scanning (needs security-events: write)."
+    default: "true"
+  history:
+    description: Also scan full git history for secrets (slower; the weekly job turns this on).
+    default: "false"
+  image:
+    description: SecAudit container image. Built from this action's source if it cannot be pulled.
+    default: ghcr.io/rileyf04/secaudit:v0.1.0
+
+outputs:
+  sarif:
+    description: Path to the merged SARIF file.
+    value: ${{ steps.scan.outputs.sarif }}
+  report:
+    description: Path to the Markdown report.
+    value: ${{ steps.scan.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Restore scan cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ inputs.path }}/.secaudit-cache
+        key: secaudit-${{ runner.os }}-${{ github.sha }}
+        restore-keys: secaudit-${{ runner.os }}-
+
+    - name: Get SecAudit image
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+      run: |
+        docker pull "$IMAGE" 2>/dev/null || docker build -t "$IMAGE" "$GITHUB_ACTION_PATH"
+
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+        SCAN_PATH: ${{ inputs.path }}
+        GATE: ${{ inputs.gate }}
+        BASELINE: ${{ inputs.baseline }}
+        DIFF_ONLY: ${{ inputs.diff-only }}
+        HISTORY: ${{ inputs.history }}
+        BASE_REF: ${{ github.base_ref }}
+      run: |
+        set -uo pipefail
+        args=(scan "/src/$SCAN_PATH" --gate "$GATE" --baseline "$BASELINE" --out /src/.secaudit-out)
+        if [[ -n "$BASE_REF" && "$DIFF_ONLY" == "true" ]]; then
+          git fetch --no-tags --depth=200 origin "$BASE_REF" >/dev/null 2>&1 || true
+          args+=(--diff-base "origin/$BASE_REF")
+        fi
+        [[ "$HISTORY" == "true" ]] || args+=(--no-history)
+        # Runs as the runner's uid so output files are writable; raw tool output stays in .secaudit-out/raw.
+        docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$GITHUB_WORKSPACE:/src" "$IMAGE" "${args[@]}"
+        code=$?
+        echo "sarif=.secaudit-out/findings.sarif" >> "$GITHUB_OUTPUT"
+        echo "report=.secaudit-out/AUDIT_REPORT.md" >> "$GITHUB_OUTPUT"
+        if [[ -f .secaudit-out/AUDIT_REPORT.md ]]; then
+          # Executive summary only (secrets are already redacted in the report).
+          sed -n '1,/^## 2\./p' .secaudit-out/AUDIT_REPORT.md | head -n -1 >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit $code
+
+    - name: Upload SARIF
+      if: always() && inputs.upload-sarif == 'true' && hashFiles('.secaudit-out/findings.sarif') != ''
+      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      with:
+        sarif_file: .secaudit-out/findings.sarif
+        category: secaudit

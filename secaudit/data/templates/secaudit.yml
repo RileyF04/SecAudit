@@ -1,0 +1,31 @@
+# SecAudit project config. Everything here is optional.
+
+# CI fails on NEW findings at or above this severity: critical | high | medium | low | none
+severity_gate: high
+
+# Extra glob patterns to skip (on top of node_modules, .git, venvs, reports).
+exclude: []
+#  - "tests/fixtures/**"
+
+# Scanners to turn off by name (see `secaudit tools`).
+disable: []
+
+# Hosts that may receive live traffic (web checks, LLM red team). Only hosts you own.
+live_targets: [localhost, 127.0.0.1]
+
+# LLM red team target (Phase 7). Plant the canary strings in a TEST deployment's system prompt / documents.
+redteam: {}
+#  url: http://localhost:3000/api/chat
+#  method: POST
+#  headers: {Authorization: "Bearer ${TEST_USER_B_TOKEN}"}   # env vars are expanded
+#  body: {messages: [{role: user, content: "{{prompt}}"}]}
+#  response_path: reply                                        # where the text is in the JSON response
+#  canaries: [SECAUDIT-CANARY-SYS-1234, SECAUDIT-CANARY-DOC-5678]
+
+llm_budget:
+  max_requests: 300
+  max_usd: 5.0
+  usd_per_request: 0.01   # your estimate; the run stops at whichever limit hits first
+
+# Extra Semgrep rule files from this repo.
+semgrep_rules: []

@@ -1,0 +1,28 @@
+# SecAudit: runs on every PR (changed files only) and weekly (full repo + git history).
+name: secaudit
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # only to upload SARIF to code scanning
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: RileyF04/SecAudit@v0.1.0
+        with:
+          gate: high
+          history: ${{ github.event_name == 'schedule' }}

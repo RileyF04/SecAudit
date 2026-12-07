@@ -1,0 +1,7 @@
+# Keep the default rules, but ignore the intentionally vulnerable demo and test fixtures (all keys there are fake).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "intentionally vulnerable demo and fixtures"
+paths = ['''^examples/''', '''^tests/''', '''^docs/sample-report/''']
