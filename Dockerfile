@@ -12,9 +12,14 @@ ARG GITLEAKS_VERSION=v8.30.1
 ARG OSV_SCANNER_VERSION=v2.7.1
 ARG TRIVY_VERSION=v0.77.0
 ENV CGO_ENABLED=0 GOBIN=/out GOFLAGS=-trimpath
-RUN go install -ldflags "-s -w -X=github.com/zricethezav/gitleaks/v8/version.Version=${GITLEAKS_VERSION}" github.com/zricethezav/gitleaks/v8@${GITLEAKS_VERSION} \
- && go install github.com/google/osv-scanner/v2/cmd/osv-scanner@${OSV_SCANNER_VERSION} \
- && go install -ldflags "-s -w -X=github.com/aquasecurity/trivy/pkg/version/app.ver=${TRIVY_VERSION#v}" github.com/aquasecurity/trivy/cmd/trivy@${TRIVY_VERSION}
+# One layer per tool (better caching), each retried: trivy pulls hundreds of modules and a single
+# dropped proxy stream should not fail the whole image build.
+RUN for i in 1 2 3; do go install -ldflags "-s -w -X=github.com/zricethezav/gitleaks/v8/version.Version=${GITLEAKS_VERSION}" \
+      github.com/zricethezav/gitleaks/v8@${GITLEAKS_VERSION} && break || { [ $i = 3 ] && exit 1; sleep 10; }; done
+RUN for i in 1 2 3; do go install github.com/google/osv-scanner/v2/cmd/osv-scanner@${OSV_SCANNER_VERSION} \
+      && break || { [ $i = 3 ] && exit 1; sleep 10; }; done
+RUN for i in 1 2 3; do go install -ldflags "-s -w -X=github.com/aquasecurity/trivy/pkg/version/app.ver=${TRIVY_VERSION#v}" \
+      github.com/aquasecurity/trivy/cmd/trivy@${TRIVY_VERSION} && break || { [ $i = 3 ] && exit 1; sleep 10; }; done
 
 # ---- Runtime
 FROM ${PYTHON_IMAGE}
